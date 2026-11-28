@@ -113,12 +113,25 @@
 
     <article id="policy-ko" lang="ko">
       <h1>개인정보처리방침</h1>
-      <p><strong>시행일</strong> [공개 전 입력]</p>
+      <p><strong>시행일</strong> 2026년 11월 28일</p>
 
       <section>
         <h2>기기에 저장되는 정보</h2>
-        <p>Stack Relay는 현재 판의 진행 상황, 미션 진행도, 최고 점수, 플레이 기록과 설정을 기기 내 앱 저장소에 보관합니다. 앱은 이 정보를 저장된 판 이어하기, 기록 확인, 설정 유지에 사용합니다. 게임 코드는 이 정보를 외부 서버로 전송하지 않습니다.</p>
+        <p>Stack Relay는 현재 판의 진행 상황, 미션 진행도, 최고 점수, 플레이 기록, 온라인 배틀 누적 승패와 설정을 기기 내 앱 저장소에 보관합니다. 앱은 이 정보를 저장된 판 이어하기, 기록 확인, 설정 유지에 사용합니다.</p>
         <p>저장된 게임 데이터를 삭제하려면 Android 설정에서 Stack Relay의 앱 저장공간을 열고 데이터 삭제를 선택할 수 있습니다.</p>
+      </section>
+
+      <section>
+        <h2>온라인 배틀에서 공유되는 정보</h2>
+        <p>온라인 배틀 화면을 열면 앱은 상대를 찾기 위해 공개 IPFS 분산 네트워크(DHT)에 접속해 현재 연결에 사용하는 피어 ID로 대기 사실을 알립니다. 상대를 선택하거나 대전 신청을 수락하기 전부터 검색이 시작됩니다.</p>
+        <p>대기 중인 앱끼리는 피어 ID에 기반한 자동 생성 플레이어 이름과 누적 승·패를 교환합니다. 목록과 대전 신청 화면에서 상대를 구분하기 위해 사용합니다. 대전이 성사되면 두 앱은 게임 진행에 필요한 조작, 보드 상태와 점수를 주고받습니다.</p>
+        <p>공개 네트워크에서 피어 ID와 연결 주소를 조회할 수 있습니다. 직접 연결하는 상대와 경로에 참여하는 노드는 연결 방식에 따라 공인 IP 주소와 접속 시각을 알 수 있습니다. 직접 연결이 어려우면 외부 릴레이가 암호화된 대전 통신을 중계할 수 있으며, 검색 노드와 릴레이는 해외에 있을 수 있습니다.</p>
+        <p>온라인 배틀을 나가면 앱은 해당 세션의 검색과 연결을 종료합니다. 다른 노드에 이미 전달된 검색 정보는 해당 노드에서 만료될 때까지 남을 수 있습니다. 외부 운영자의 접속 로그 보관 여부와 기간은 앱에서 확인하거나 통제할 수 없습니다. 기기 저장공간을 지우면 기기에 저장된 기록과 누적 전적이 삭제됩니다.</p>
+      </section>
+
+      <section>
+        <h2>같은 Wi-Fi에서의 배틀</h2>
+        <p>초대 링크와 QR 코드에는 방에 접속하기 위한 로컬 주소와 초대 정보가 들어 있습니다. 참가한 상대와는 경기 상태와 조작을 주고받습니다. 앱의 QR 스캔 기능은 초대를 읽기 위해 카메라를 사용합니다.</p>
       </section>
 
       <section>
@@ -136,12 +149,25 @@
 
     <article id="policy-en" lang="en">
       <h1>Privacy Policy</h1>
-      <p><strong>Effective date</strong> [Enter before publication]</p>
+      <p><strong>Effective date</strong> November 28, 2026</p>
 
       <section>
         <h2>Data stored on your device</h2>
-        <p>Stack Relay keeps your current game, mission progress, high score, play history, and settings in the app's storage on your device. The app uses this data to resume saved games, display your history, and remember your settings. The game code does not send this data to external servers.</p>
+        <p>Stack Relay keeps your current game, mission progress, high score, play history, online battle win/loss totals, and settings in the app's storage on your device. The app uses this data to resume saved games, display your history, and remember your settings.</p>
         <p>To delete saved game data, open the app storage settings for Stack Relay in Android Settings and select the option to clear app data.</p>
+      </section>
+
+      <section>
+        <h2>Information shared during online battles</h2>
+        <p>When you open Online Battle, the app joins the public IPFS distributed hash table (DHT) and announces its availability using the peer ID for the current connection. Discovery begins before you select an opponent or accept an invitation.</p>
+        <p>Available players’ apps exchange a display name generated from the peer ID and cumulative win and loss counts. These identify opponents in the lobby and invitations. During a match, the two apps exchange game inputs, board states, and scores.</p>
+        <p>Peer IDs and connection addresses can be looked up on the public network. Depending on the connection path, a directly connected opponent and participating nodes can see a public IP address and the time of connection. If a direct connection is unavailable, a third-party relay may carry encrypted match traffic. Discovery nodes and relays may be in other countries.</p>
+        <p>Leaving Online Battle ends the app’s discovery and connections for that session. Discovery information already distributed can remain on other nodes until it expires. The app cannot determine or control whether external operators keep connection logs or how long they keep them. Clearing app storage deletes the history and win/loss totals on your device.</p>
+      </section>
+
+      <section>
+        <h2>Battles on the same Wi-Fi network</h2>
+        <p>Invitation links and QR codes contain the local address and invitation details needed to join a room. The participants exchange game states and inputs. The in-app QR scanner uses the camera to read invitations.</p>
       </section>
 
       <section>
@@ -177,7 +203,8 @@
     for (const button of languageButtons) {
       button.addEventListener("click", () => showLanguage(button.lang));
     }
-    showLanguage("ko");
+    const requested = new URLSearchParams(location.search).get("lang");
+    showLanguage(requested === "en" || requested === "ko" ? requested : (navigator.language.startsWith("ko") ? "ko" : "en"));
     controls.hidden = false;
   </script>
 </body>
