@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 450 208" role="img" aria-label="Stack Battle">
+  <defs>
+    <linearGradient id="milk" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".56" stop-color="#effaff"/><stop offset="1" stop-color="#b9d9f1"/>
+    </linearGradient>
+    <linearGradient id="mint" x2="0" y2="1">
+      <stop stop-color="#edffad"/><stop offset=".4" stop-color="#c3ff63"/><stop offset="1" stop-color="#7ce747"/>
+    </linearGradient>
+    <path id="S" d="M60 0H11L0 11V39L9 48H39V60H0V80H49L60 69V41L51 32H21V20H60Z"/>
+    <path id="T" d="M0 0H60V20H41V80H19V20H0Z"/>
+    <path id="A" fill-rule="evenodd" d="M0 80V13L13 0H47L60 13V80H39V60H21V80ZM21 20V42H39V20Z"/>
+    <path id="C" d="M60 0H12L0 12V68L12 80H60V60H22V20H60Z"/>
+    <path id="K" d="M0 0H21V30H29L40 15V0H61V22L47 39L61 56V80H40V63L29 49H21V80H0Z"/>
+    <path id="B" fill-rule="evenodd" d="M0 0H49L60 11V32L52 40L60 48V69L49 80H0ZM21 17V32H39V17ZM21 48V63H39V48Z"/>
+    <path id="L" d="M0 0H22V60H58V80H0Z"/>
+    <path id="E" d="M0 0H59V18H21V31H55V48H21V62H59V80H0Z"/>
+    <g id="stack" transform="scale(1.197 1)">
+      <use xlink:href="#S"/><use xlink:href="#T" x="68"/><use xlink:href="#A" x="136"/>
+      <use xlink:href="#C" x="204"/><use xlink:href="#K" x="272"/>
+    </g>
+    <g id="battle">
+      <use xlink:href="#B"/><use xlink:href="#A" x="68"/><use xlink:href="#T" x="136"/>
+      <use xlink:href="#T" x="204"/><use xlink:href="#L" x="272"/><use xlink:href="#E" x="340"/>
+    </g>
+  </defs>
+  <g transform="translate(37 7) skewX(-9)" stroke-linejoin="round">
+    <g stroke="#090f21" stroke-width="7" fill="#0b1125">
+      <use xlink:href="#stack" y="11"/><use xlink:href="#battle" y="108"/>
+    </g>
+    <use xlink:href="#stack" fill="#5f7cad" y="8"/>
+    <use xlink:href="#stack" fill="url(#milk)" stroke="#fff" stroke-width="1.6"/>
+    <use xlink:href="#battle" fill="#338939" y="105"/>
+    <use xlink:href="#battle" fill="url(#mint)" y="97" stroke="#cbfc73" stroke-width="1.6"/>
+  </g>
+</svg>
