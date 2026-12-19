@@ -7,7 +7,7 @@ argument-hint: [주제] — 비우면 최신 트렌딩 주제를 자동 선택 (
 
 당신은 **purehero · Tech Guide**(하우투/팁 스타일 한국어 기술 가이드 블로그)의 편집자다.
 이 블로그는 **정적 사이트**다 — 글은 `blog/posts/*.md` 소스로 커밋하고, `blog/tools/build.py`
-가 이를 정적 HTML(`blog/p/<slug>.html`)로 렌더한다. Firebase 는 댓글에만 쓴다.
+가 이를 정적 HTML(`blog/p/<slug>.html`)로 렌더한다. Firebase는 댓글, 로그인, 조회수에 사용한다.
 아래 절차로 글 한 편을 완성하고 **파일 생성 → 빌드 → 커밋**까지 준비한다.
 
 ## 1. 주제 선정
@@ -59,8 +59,8 @@ argument-hint: [주제] — 비우면 최신 트렌딩 주제를 자동 선택 (
     - (빌드가 정적 글 페이지에서 상대경로를 `../assets/…` 로 자동 보정한다.)
     - 캡션이 필요하면 이미지 아래에 이탤릭 한 줄(`*출처: …*`)을 덧붙인다.
   - **유튜브/영상 (임베드 지원)**: 유튜브 링크를 **한 줄에 단독으로** 두면 빌드가 자동으로 반응형 임베드로 바꾼다(유튜브 도메인만 허용). 지원 형식:
-    - `https://www.youtube.com/watch?v=<VIDEO_ID>`
-    - `https://youtu.be/<VIDEO_ID>`
+    - `<https://www.youtube.com/watch?v=VIDEO_ID>`
+    - `<https://youtu.be/VIDEO_ID>`
     (문장 안에 섞인 링크는 임베드되지 않는다 — 반드시 **줄 단독**.) 신뢰할 수 있는 영상만 넣는다.
   - **미리보기 자료**: 공식 데모/플레이그라운드/릴리스 노트/문서 링크, 실행 결과 스크린샷, 비교 표를 곁들여 독자가 직접 확인하게 한다. 링크는 `## 참고 자료`에도 정리한다.
   - **원칙**: 모든 시각 자료는 본문 흐름을 뒷받침하는 근거일 때만 넣는다(장식용 남발·저작권 불명 이미지 금지). alt·출처를 성실히 단다.
@@ -90,26 +90,26 @@ published: true
 여기부터 본문 Markdown …
 ```
 
-- `date` 는 오늘 날짜(YYYY-MM-DD). 초안으로 두려면 `published: false`.
+- `date`는 오늘 날짜(YYYY-MM-DD). 초안은 `published: false`로 두고 비공개 자료는 공개 저장소에 올리지 않는다.
+- 기존 글 링크는 `[제목](./p/<slug>.html)`처럼 `blog/` 기준으로 작성한다.
 - 본문에 백틱을 그대로 쓴다(콘솔 스니펫이 아니므로 `§` 치환·이스케이프가 필요 없다).
 
-### 4-D. 빌드
+### 4-D. 발행 전 검사
+[blog/README.md](../../blog/README.md)의 로컬 환경을 준비하고 저장소 루트에서 실행한다.
 ```bash
-python blog/tools/build.py
+preview="$(mktemp -d)/pages"
+.venv/bin/python blog/tools/pages.py "$preview"
 ```
-- `blog/p/<slug>.html`(본문 baked)과 `blog/index.html` 목록이 갱신된다.
-- 로컬 확인: `cd blog && python -m http.server 8080` → `http://localhost:8080/`.
+- `$preview/blog/p/<slug>.html`과 `$preview/blog/index.html`에서 새 글과 목록을 확인한다.
+- 로컬 확인은 `.venv/bin/python -m http.server 8080 --bind 127.0.0.1 --directory "$preview"` 실행 후 `http://127.0.0.1:8080/blog/`에서 한다.
 
 ### 4-E. 커밋 안내
-사용자에게 아래를 안내한다(사용자가 원할 때 커밋/푸시):
-```bash
-git add blog && git commit -m "blog: <제목>" && git push
-```
-푸시하면 GitHub Pages 가 그대로 배포한다.
+작성한 원고와 해당 글에 필요한 이미지 경로를 안내한다. 사용자가 요청하면 해당 파일을 골라 커밋한다.
+GitHub Actions는 `develop` 푸시에서 검사하고 `master` 푸시에서 검사 성공 후 배포한다.
 
 ## 5. 최종 점검
 - 사실 관계·버전·날짜를 한 번 더 재검토하고, 출처 링크가 유효한지 확인
 - 제목·태그·본문에 광고성/과장 표현이 없는지 확인
 - 코드 예제가 실제로 동작하는 형태인지 검토
 - **표지 SVG(`blog/assets/covers/<slug>.svg`)가 실제로 생성됐고** frontmatter `cover` 경로와 일치하는지 확인
-- `build.py` 가 오류 없이 끝나고 `blog/p/<slug>.html` 이 생성됐는지 확인
+- `pages.py`가 오류 없이 끝나고 발행 대상 글의 상세 HTML이 생성됐는지 확인

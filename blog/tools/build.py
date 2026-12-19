@@ -11,7 +11,8 @@ posts/*.md (YAML frontmatter + Markdown 본문) 를 읽어
 렌더 규칙은 blog/common.js 의 클라이언트 유틸(excerpt/readingTime/slugify/
 youtube 임베드)과 동작이 일치하도록 파이썬으로 포팅했다.
 
-    python blog/tools/build.py
+    python3 blog/tools/build.py     # 기존 로컬 HTML 갱신
+    python3 blog/tools/pages.py DIR # 별도 디렉터리에 전체 사이트 빌드 및 검사
 
 의존성: markdown-it-py, pyyaml  (표준 pip 패키지)
 """
@@ -33,10 +34,6 @@ except Exception:
 
 # ---- 경로 -------------------------------------------------------------------
 BLOG = Path(__file__).resolve().parent.parent          # …/blog
-POSTS_DIR = BLOG / "posts"
-OUT_DIR = BLOG / "p"
-INDEX = BLOG / "index.html"
-REDIRECT = BLOG / "post.html"
 
 # ---- Markdown 렌더러 --------------------------------------------------------
 # html=True: 소스는 레포에 커밋된 신뢰된 저자 콘텐츠이므로 원시 HTML 허용
@@ -133,9 +130,7 @@ def asset(prefix: str, path: str) -> str:
 def reroot_body(rendered: str) -> str:
     def fix(m: re.Match) -> str:
         attr, url = m.group(1), m.group(2)
-        if _ABS_RE.match(url):
-            return m.group(0)
-        return f'{attr}="../{re.sub(r"^\\./", "", url)}"'
+        return f'{attr}="{asset("../", url)}"'
 
     return re.sub(r'\b(src|href)="([^"]*)"', fix, rendered)
 
@@ -149,35 +144,67 @@ def fmt_date(iso: str) -> str:
 
 
 # ---- 글 로드 ----------------------------------------------------------------
-_FM_RE = re.compile(r"^---\s*\n(.*?)\n---\s*\n?(.*)$", re.DOTALL)
+_FM_RE = re.compile(r"^---[ \t]*\n(.*?)^---[ \t]*(?:\n|$)(.*)$", re.DOTALL | re.MULTILINE)
 
 
-def load_posts():
+def load_posts(posts_dir: Path):
+    if not posts_dir.is_dir():
+        raise ValueError(f"원고 폴더가 없습니다: {posts_dir}")
     posts = []
-    for path in sorted(POSTS_DIR.glob("*.md")):
-        raw = path.read_text(encoding="utf-8")
+    drafts = 0
+    seen = {}
+    for path in sorted(posts_dir.glob("*.md")):
+        raw = path.read_text(encoding="utf-8-sig")
         m = _FM_RE.match(raw)
         if not m:
-            print(f"  ⚠ frontmatter 없음, 건너뜀: {path.name}")
+            raise ValueError(f"{path.name}: 원고 첫머리의 --- 구분선을 확인하세요.")
+        try:
+            meta = yaml.safe_load(m.group(1))
+        except yaml.YAMLError as error:
+            raise ValueError(f"{path.name}: YAML 오류\n{error}") from error
+        if not isinstance(meta, dict) or not isinstance(meta.get("published"), bool):
+            raise ValueError(f"{path.name}: published에 따옴표 없이 true 또는 false를 쓰세요.")
+        if not meta["published"]:
+            drafts += 1
             continue
-        meta = yaml.safe_load(m.group(1)) or {}
+
+        slug = meta.get("slug")
+        if not isinstance(slug, str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
+            raise ValueError(f"{path.name}: slug에는 영문 소문자와 숫자, 단어 사이 하이픈을 쓰세요.")
+        if slug in seen:
+            raise ValueError(f"{path.name}: slug '{slug}'가 {seen[slug]}와 중복됩니다.")
+        seen[slug] = path.name
+        title = meta.get("title")
+        if not isinstance(title, str) or not title.strip():
+            raise ValueError(f"{path.name}: title을 입력하세요.")
+        date = str(meta.get("date", ""))
+        try:
+            if _date.fromisoformat(date).isoformat() != date:
+                raise ValueError
+        except ValueError:
+            raise ValueError(f"{path.name}: date에 유효한 YYYY-MM-DD 날짜를 쓰세요.") from None
+        tags = meta.get("tags", [])
+        if not isinstance(tags, list) or not all(isinstance(t, str) and t.strip() for t in tags):
+            raise ValueError(f'{path.name}: tags는 문자열 목록이어야 합니다. 예시 ["AI", "웹"]')
+        for field in ("cover", "firestoreId"):
+            if field in meta and not isinstance(meta[field], str):
+                raise ValueError(f"{path.name}: {field} 값은 문자열이어야 합니다.")
         body = m.group(2)
-        slug = meta.get("slug") or path.stem
+        if not body.strip():
+            raise ValueError(f"{path.name}: 공개할 본문이 비어 있습니다.")
         posts.append({
             "slug": slug,
-            "title": meta.get("title", slug),
-            "date": str(meta.get("date", "")),
-            "tags": meta.get("tags", []) or [],
+            "title": title,
+            "date": date,
+            "tags": tags,
             "cover": meta.get("cover", ""),
-            "published": meta.get("published", True) is not False,
             "firestoreId": meta.get("firestoreId", ""),
-            "authorEmail": meta.get("authorEmail", ""),
             "body": body,
             "_file": path.name,
         })
     # 최신 글이 앞에 (날짜 내림차순, 동일 날짜는 파일명 역순)
     posts.sort(key=lambda p: (p["date"], p["_file"]), reverse=True)
-    return posts
+    return posts, drafts
 
 
 # ---- 페이지 템플릿 ----------------------------------------------------------
@@ -292,7 +319,12 @@ ISLAND_RE = re.compile(
 )
 
 
-def update_index(pub_posts):
+def inline_json(value) -> str:
+    # 글의 예제에 닫는 script 태그가 있어도 목록 데이터가 중간에 끊기지 않게 한다.
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+
+
+def render_index(template: str, pub_posts) -> str:
     data = [
         {
             "slug": p["slug"],
@@ -304,13 +336,11 @@ def update_index(pub_posts):
         }
         for p in pub_posts
     ]
-    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
-    text = INDEX.read_text(encoding="utf-8")
-    if not ISLAND_RE.search(text):
-        print("  ⚠ index.html 에 posts-data 아일랜드가 없습니다. index 갱신 건너뜀.")
-        return
-    text = ISLAND_RE.sub(lambda m: m.group(1) + payload + m.group(3), text)
-    INDEX.write_text(text, encoding="utf-8")
+    payload = inline_json(data)
+    text, count = ISLAND_RE.subn(lambda m: m.group(1) + payload + m.group(3), template)
+    if count != 1:
+        raise ValueError("blog/index.html에 posts-data 블록이 정확히 하나 있어야 합니다.")
+    return text
 
 
 # ---- post.html 리다이렉터 (예전 ?id= 링크 호환) -----------------------------
@@ -332,48 +362,38 @@ REDIRECT_TMPL = """<!DOCTYPE html>
 """
 
 
-def write_redirect(pub_posts):
+def render_redirect(pub_posts) -> str:
     idmap = {p["firestoreId"]: p["slug"] for p in pub_posts if p["firestoreId"]}
-    REDIRECT.write_text(
-        REDIRECT_TMPL.format(map=json.dumps(idmap, ensure_ascii=False)),
-        encoding="utf-8",
-    )
+    return REDIRECT_TMPL.format(map=inline_json(idmap))
 
 
 # ---- 메인 ------------------------------------------------------------------
-def main():
-    if not POSTS_DIR.exists():
-        print(f"posts 디렉터리가 없습니다: {POSTS_DIR}")
-        sys.exit(1)
-
-    all_posts = load_posts()
-    pub = [p for p in all_posts if p["published"]]
-    OUT_DIR.mkdir(exist_ok=True)
-
-    # 오래된 산출물 정리 (현재 발행된 slug 목록에 없는 p/*.html 삭제)
-    keep = {p["slug"] for p in pub}
-    for f in OUT_DIR.glob("*.html"):
-        if f.stem not in keep:
-            f.unlink()
-            print(f"  🗑 제거: p/{f.name}")
-
-    # 각 글 렌더 (pub 는 최신순 → older=i+1, newer=i-1)
+def build_blog(source: Path, output: Path):
+    # 원고와 템플릿을 모두 검증하고 렌더링한 뒤에만 기존 산출물을 갱신한다.
+    pub, drafts = load_posts(source / "posts")
+    index = render_index((source / "index.html").read_text(encoding="utf-8"), pub)
+    redirect = render_redirect(pub)
+    pages = {}
     for i, post in enumerate(pub):
         older = pub[i + 1] if i + 1 < len(pub) else None
         newer = pub[i - 1] if i - 1 >= 0 else None
-        (OUT_DIR / f"{post['slug']}.html").write_text(
-            render_post_page(post, older, newer), encoding="utf-8"
-        )
-        print(f"  ✓ p/{post['slug']}.html")
+        pages[post["slug"]] = render_post_page(post, older, newer)
 
-    update_index(pub)
-    write_redirect(pub)
-
-    drafts = len(all_posts) - len(pub)
-    print(f"\n완료 — 발행 {len(pub)}편"
-          + (f", 초안(미발행) {drafts}편 제외" if drafts else "")
-          + f".  {_date.today().isoformat()} 기준 index/post.html 갱신됨.")
+    detail = output / "p"
+    detail.mkdir(parents=True, exist_ok=True)
+    for slug, page in pages.items():
+        (detail / f"{slug}.html").write_text(page, encoding="utf-8")
+    (output / "index.html").write_text(index, encoding="utf-8")
+    (output / "post.html").write_text(redirect, encoding="utf-8")
+    for old in detail.glob("*.html"):
+        if old.stem not in pages:
+            old.unlink()
+    print(f"블로그 빌드 완료 — 공개 {len(pub)}편, 초안 {drafts}편 제외")
+    return pub
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        build_blog(BLOG, BLOG)
+    except (ValueError, OSError) as error:
+        sys.exit(f"빌드 실패 — {error}")

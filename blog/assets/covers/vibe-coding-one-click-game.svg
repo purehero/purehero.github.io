@@ -1,0 +1,54 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='800' height='500' viewBox='0 0 800 500'><!--st:iso--><rect width='800' height='500' fill='#29211c'/>
+<g transform="translate(-237 15) scale(.72)">
+<polygon points='600,104 655.2,131.6 600,159.2 544.8,131.6' fill='#f8b873' opacity='0.9'/>
+<polygon points='544.8,131.6 600,159.2 600,214.39999999999998 544.8,186.8' fill='#f5a144' opacity='0.8'/>
+<polygon points='655.2,131.6 600,159.2 600,214.39999999999998 655.2,186.8' fill='#a46e34' opacity='0.85'/>
+<polygon points='660,164 715.2,191.6 660,219.2 604.8,191.6' fill='#f8b873' opacity='0.9'/>
+<polygon points='604.8,191.6 660,219.2 660,274.4 604.8,246.8' fill='#f5a144' opacity='0.8'/>
+<polygon points='715.2,191.6 660,219.2 660,274.4 715.2,246.8' fill='#a46e34' opacity='0.85'/>
+<polygon points='540,164 595.2,191.6 540,219.2 484.8,191.6' fill='#f8b873' opacity='0.9'/>
+<polygon points='484.8,191.6 540,219.2 540,274.4 484.8,246.8' fill='#f5a144' opacity='0.8'/>
+<polygon points='595.2,191.6 540,219.2 540,274.4 595.2,246.8' fill='#a46e34' opacity='0.85'/>
+</g>
+<defs>
+<linearGradient id="crust" x2=".15" y2="1">
+          <stop stop-color="#ffda78"/><stop offset=".47" stop-color="#ffb446"/><stop offset=".9" stop-color="#d86a1f"/><stop offset="1" stop-color="#be4e16"/>
+        </linearGradient>
+<g id="spark" fill="#ffdd70"><path d="M0-13Q2-2 10 0Q2 2 0 13Q-2 2-10 0Q-2-2 0-13"/></g>
+<path id="fish" d="M265 153 Q275 109 344 111 L370 103 Q389 100 406 117 Q424 122 440 137
+          Q461 117 493 114 Q492 136 480 153 Q492 170 493 193 Q464 190 440 171
+          Q425 184 399 190 Q381 204 361 194 Q278 203 265 158 Z"/>
+        <path id="scales" d="M0 0q17 11 0 22M22 0q17 11 0 22M44 0q17 11 0 22"/>
+      </defs>
+<g transform="translate(575 178) rotate(-10) scale(1.38) translate(-380 -153)">
+<g id="bread" stroke-linejoin="round" stroke-linecap="round">
+        <use href="#fish" y="3" stroke="#7f320e" stroke-width="6" fill="#aa4619"/>
+        <use href="#fish" stroke="#ffbd5f" stroke-width="5" fill="url(#crust)"/>
+        <use href="#fish" stroke="#ba5318" stroke-width="2.7" fill="none"/>
+        <path d="M277 143 Q294 115 345 117 Q410 116 437 145 L448 145 Q460 130 483 123"
+              stroke="#fff09b" stroke-width="4" fill="none"/>
+        <path d="M277 166 Q296 190 344 188 Q407 189 438 163 L448 163 Q466 178 484 183"
+              stroke="#a94715" stroke-width="4" fill="none"/>
+        <g fill="none" stroke-width="3.5">
+          <g stroke="#ffdc76" transform="translate(1 3)">
+            <use href="#scales" x="355" y="126"/><use href="#scales" x="365" y="144"/><use href="#scales" x="355" y="162"/>
+            <path d="M325 122 Q357 150 325 185 M451 148l24-12M451 153h21M451 159l24 12"/>
+          </g>
+          <g stroke="#b55619">
+            <use href="#scales" x="355" y="126"/><use href="#scales" x="365" y="144"/><use href="#scales" x="355" y="162"/>
+            <path d="M325 122 Q357 150 325 185 M451 148l24-12M451 153h21M451 159l24 12"/>
+          </g>
+        </g>
+        <path d="M343 152Q360 144 378 156L369 160L371 168Q355 169 343 152Z" fill="#ffd267" stroke="#ab4814" stroke-width="3"/>
+        <path d="M348 154l15 5M367 111l3-4M376 111l3-5M386 112l2-4" stroke="#b75719" stroke-width="2.5"/>
+        <ellipse cx="315" cy="160" rx="10" ry="5" fill="#ee6c35"/>
+        <circle cx="308" cy="141" r="10.5" fill="#ffe88e"/>
+        <circle cx="308" cy="141" r="7.5" fill="#653014"/>
+        <circle cx="306" cy="138" r="2.5" fill="#fff8dd"/>
+        <path d="M269 154q14 11 26-1" stroke="#773318" stroke-width="4" fill="none"/>
+      </g>
+</g>
+<use href="#spark" x="388" y="150"/><use href="#spark" x="660" y="68"/>
+<text x='60' y='300' font-family='sans-serif' font-size='18' letter-spacing='3' fill='#f6ae5e'>VIBE CODING  /  WEB GAME</text>
+<text x='60' y='378' font-family='sans-serif' font-size='64' font-weight='700' fill='#f2f5f8'>딸깍, 붕어빵!</text>
+<text x='62' y='420' font-family='sans-serif' font-size='24' fill='#dfbe99'>프롬프트 하나로 시작하는 웹 게임 만들기</text></svg>
