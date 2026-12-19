@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="562" viewBox="0 0 640 562" role="img" aria-labelledby="title desc">
+  <title id="title">가상 붕어빵 게임 12판의 난이도별 성공률</title>
+  <desc id="desc">전체 성공률은 보통 70%, 여유 50%다. 처음 해 본 사람은 보통 20%, 여유 40%이고, 경험이 있는 사람은 보통 80%, 여유 100%다.</desc>
+  <rect width="640" height="562" rx="18" fill="#f4f7f8"/>
+  <g font-family="Apple SD Gothic Neo, Malgun Gothic, sans-serif" fill="#172735" font-size="24" font-weight="600" style="font-variant-numeric:tabular-nums">
+    <text x="28" y="44" font-size="28" font-weight="800">붕어빵 뒤집기</text>
+    <text x="612" y="42" font-size="21" fill="#495b65" text-anchor="end">가상 기록 · 한 판에 5번</text>
+    <g transform="translate(0 64)">
+      <rect x="16" width="608" height="152" rx="14" fill="#fff"/>
+      <text x="38" y="38" font-size="25" font-weight="800">전체 12명</text>
+      <text x="602" y="37" font-size="20" text-anchor="end" fill="#586672">성공 / 시도</text>
+      <g transform="translate(0 79)">
+        <text x="38" y="7" fill="#006960">보통</text>
+        <rect x="108" y="-14" width="300" height="22" rx="6" fill="#e9eef2"/>
+        <rect x="108" y="-14" width="210" height="22" rx="6" fill="#006960"/>
+        <text x="490" y="6" text-anchor="end" fill="#006960" font-weight="800">70%</text>
+        <text x="602" y="6" text-anchor="end" font-size="23">21 / 30</text>
+      </g>
+      <g transform="translate(0 123)">
+        <text x="38" y="7" fill="#ab461a">여유</text>
+        <rect x="108" y="-14" width="300" height="22" rx="6" fill="#e9eef2"/>
+        <rect x="108" y="-14" width="150" height="22" rx="6" fill="#ab461a"/>
+        <text x="490" y="6" text-anchor="end" fill="#ab461a" font-weight="800">50%</text>
+        <text x="602" y="6" text-anchor="end" font-size="23">15 / 30</text>
+      </g>
+    </g>
+    <g transform="translate(0 228)">
+      <rect x="16" width="608" height="152" rx="14" fill="#fff"/>
+      <text x="38" y="38" font-size="25" font-weight="800">처음 해 본 사람 6명</text>
+      <text x="602" y="37" font-size="20" text-anchor="end" fill="#586672">성공 / 시도</text>
+      <g transform="translate(0 79)">
+        <text x="38" y="7" fill="#006960">보통</text>
+        <rect x="108" y="-14" width="300" height="22" rx="6" fill="#e9eef2"/>
+        <rect x="108" y="-14" width="60" height="22" rx="6" fill="#006960"/>
+        <text x="490" y="6" text-anchor="end" fill="#006960" font-weight="800">20%</text>
+        <text x="602" y="6" text-anchor="end" font-size="23">1 / 5</text>
+      </g>
+      <g transform="translate(0 123)">
+        <text x="38" y="7" fill="#ab461a">여유</text>
+        <rect x="108" y="-14" width="300" height="22" rx="6" fill="#e9eef2"/>
+        <rect x="108" y="-14" width="120" height="22" rx="6" fill="#ab461a"/>
+        <text x="490" y="6" text-anchor="end" fill="#ab461a" font-weight="800">40%</text>
+        <text x="602" y="6" text-anchor="end" font-size="23">10 / 25</text>
+      </g>
+    </g>
+    <g transform="translate(0 392)">
+      <rect x="16" width="608" height="152" rx="14" fill="#fff"/>
+      <text x="38" y="38" font-size="25" font-weight="800">경험이 있는 사람 6명</text>
+      <text x="602" y="37" font-size="20" text-anchor="end" fill="#586672">성공 / 시도</text>
+      <g transform="translate(0 79)">
+        <text x="38" y="7" fill="#006960">보통</text>
+        <rect x="108" y="-14" width="300" height="22" rx="6" fill="#e9eef2"/>
+        <rect x="108" y="-14" width="240" height="22" rx="6" fill="#006960"/>
+        <text x="490" y="6" text-anchor="end" fill="#006960" font-weight="800">80%</text>
+        <text x="602" y="6" text-anchor="end" font-size="23">20 / 25</text>
+      </g>
+      <g transform="translate(0 123)">
+        <text x="38" y="7" fill="#ab461a">여유</text>
+        <rect x="108" y="-14" width="300" height="22" rx="6" fill="#e9eef2"/>
+        <rect x="108" y="-14" width="300" height="22" rx="6" fill="#ab461a"/>
+        <text x="490" y="6" text-anchor="end" fill="#ab461a" font-weight="800">100%</text>
+        <text x="602" y="6" text-anchor="end" font-size="23">5 / 5</text>
+      </g>
+    </g>
+  </g>
+</svg>
