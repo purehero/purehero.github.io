@@ -325,7 +325,7 @@ img { max-width: 100%; }
 /* ---- Article -------------------------------------------------------------- */
 .article-head { margin-bottom: 36px; text-align: center; }
 .article-head .eyebrow { display: block; margin-bottom: 12px; }
-.article-head h1 { font-family: var(--head-font); font-weight: 800; font-size: clamp(2rem, 5vw, 2.9rem); line-height: 1.18; letter-spacing: -.02em; margin: 0 0 16px; }
+.article-head h1 { font-family: var(--head-font); font-weight: 800; font-size: clamp(2rem, 5vw, 2.9rem); line-height: 1.18; letter-spacing: -.02em; margin: 0 0 16px; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
 .article-head .meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; color: var(--muted); font-size: .88rem; }
 .article-head .meta .views::before { content: "· "; margin-right: 2px; }
 .article-head .tags { justify-content: center; margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
@@ -373,6 +373,10 @@ img { max-width: 100%; }
 }
 .article pre:hover .code-copy, .code-copy:focus-visible { opacity: 1; }
 .code-copy:hover { color: var(--accent); border-color: var(--accent-line); }
+@media (hover: none) {
+  .article pre:has(.code-copy) { padding-top: 44px; }
+  .article .code-copy { opacity: 1; }
+}
 
 /* 링크 공유 */
 .share-row { justify-content: center; margin-top: 40px; }
