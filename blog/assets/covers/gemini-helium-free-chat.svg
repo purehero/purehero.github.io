@@ -1,0 +1,14 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='800' height='500' viewBox='0 0 800 500'>
+<!--st:orbit-->
+<rect width='800' height='500' fill='#1a282d'/>
+<ellipse cx='560' cy='210' rx='210' ry='120' fill='none' stroke='#77dacf' stroke-opacity='0.5' stroke-width='2' transform='rotate(-20 560 210)'/>
+<circle cx='770' cy='210' r='10' fill='#77dacf' transform='rotate(-20 560 210)'/>
+<ellipse cx="560" cy="210" rx="199" ry="95" fill="none" stroke="#77dacf" stroke-opacity=".26" stroke-width="2" transform="rotate(43 560 210)"/>
+<circle cx="361" cy="210" r="8" fill="#ffbd6e" transform="rotate(43 560 210)"/>
+<circle cx="560" cy="210" r="67" fill="#77dacf"/>
+<text x="560" y="231" font-family="sans-serif" font-size="64" font-weight="700" fill="#15272b" text-anchor="middle">He</text>
+<text x='60' y='72' font-family='monospace' font-size='18' letter-spacing='2' fill='#a6d8d8'>2026.12.18</text>
+<text x='60' y='320' font-family='sans-serif' font-size='18' letter-spacing='3' fill='#8adfd6'>GOOGLE  /  AI NEWS</text>
+<text x='60' y='392' font-family='sans-serif' font-size='66' font-weight='700' fill='#f2f5f8'>제미나이 헬륨</text>
+<text x='62' y='434' font-family='sans-serif' font-size='24' fill='#a6d8d8'>무료 계정에서 헬륨은 언제 작동할까?</text>
+</svg>
