@@ -3,13 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Purehero — 웹 게임, 크리에이티브 도구와 기술 블로그</title>
-  <meta name="description" content="스택 배틀과 와룡전기를 플레이하고, 픽툴로 사진을 편집하세요. API와 Android 개발 도구, AI 활용 가이드와 기술 블로그도 함께 만나보세요.">
+  <title>Purehero | 게임과 웹 도구</title>
+  <meta name="description" content="스택 배틀, 사진 편집기 픽툴과 개발 도구를 브라우저에서 바로 열 수 있습니다.">
   <meta name="theme-color" content="#ffffff">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Purehero — Play. Create. Explore.">
-  <meta property="og:description" content="브라우저에서 게임과 웹 도구를 바로 열고 AI와 개발 이야기를 읽어 보세요.">
-  <meta property="og:image" content="https://purehero.github.io/site/home/purehero.webp">
+  <meta property="og:title" content="Purehero | 게임과 웹 도구">
+  <meta property="og:description" content="스택 배틀과 사진 편집기, API 테스트 도구, Android 패키지 분석기, 개발 블로그를 모았습니다.">
+  <meta property="og:image" content="https://purehero.github.io/site/home/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="스택 배틀이 열린 모니터 옆에서 게임을 하는 Purehero 로봇">
   <link rel="icon" href="./site/home/mark.svg" type="image/svg+xml">
   <link rel="preload" href="./site/home/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
   <script>
@@ -18,8 +21,8 @@
       if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme
     } catch {}
   </script>
-  <link rel="stylesheet" href="./site/home/home.css">
-  <script defer src="./site/home/home.js"></script>
+  <link rel="stylesheet" href="./site/home/home.css?v=20261219">
+  <script defer src="./site/home/home.js?v=20261219"></script>
 </head>
 <body id="top">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -69,12 +72,10 @@
   <main class="wrap">
     <section class="hero" aria-labelledby="hero-title">
       <div class="sky" aria-hidden="true">
-        <i></i><i></i><i></i>
-        <img src="./site/home/purehero.webp" fetchpriority="high" alt="" width="1536" height="1024">
+        <img src="./site/home/desk.svg" fetchpriority="high" alt="" width="600" height="282">
       </div>
       <div class="intro">
-        <h1 lang="en" id="hero-title">Play. Create.<br><em>Explore.<svg viewBox="0 0 49 43" aria-hidden="true"><path d="m6 23 5-16m7 22L36 9M26 38l17-4"/></svg></em></h1>
-        <p data-en="Browser games, creative tools, and notes on AI and code.">브라우저에서 즐기는 게임과 웹 도구, AI와 개발 이야기.</p>
+        <h1 id="hero-title" data-en="Games &amp; tools">게임과 웹 도구</h1>
         <div class="search js-only" role="search">
           <svg aria-hidden="true" class="lens"><use href="#glass"/></svg>
           <input type="text" inputmode="search" enterkeyhint="go" id="query" role="combobox" aria-expanded="false" aria-controls="suggestions" aria-autocomplete="list" aria-label="게임, 도구, 블로그 검색" autocomplete="off" maxlength="80" spellcheck="false" data-label="search" placeholder="게임, 도구, 블로그 검색">
@@ -85,6 +86,11 @@
             <div id="suggestions" role="listbox" aria-labelledby="result-title"></div>
           </div>
         </div>
+        <a href="./apps/stack-battle/" class="update">
+          <time datetime="2026-12-19">2026.12.19</time>
+          <span data-en="StackBattle can now resume web matches.">스택 배틀 웹 대전에 자동 재연결을 추가했습니다.</span>
+          <svg aria-hidden="true"><use href="#right"/></svg>
+        </a>
       </div>
     </section>
     <section id="projects" aria-labelledby="projects-title">
@@ -101,58 +107,51 @@
       <div class="project-grid">
         <article data-id="stack" data-category="games" data-tags="스택 배틀 stack battle 블록 퍼즐 대전 online puzzle blocks android 온라인">
           <a href="./apps/stack-battle/">
-            <div class="cover"><i class="art"></i></div>
+            <div class="cover" aria-hidden="true"><img class="game-logo" src="./apps/stack-battle/assets/logo.svg" width="450" height="208" alt=""></div>
             <h3>StackBattle<svg aria-hidden="true"><use href="#go"/></svg></h3>
-            <p data-en="Clear lines solo or battle players online.">혼자서도, 온라인으로도 즐기는 블록 대전</p>
+            <p data-en="30 solo missions and 1v1 online matches.">블록 퍼즐 미션 30개와 온라인 1대1 대전</p>
           </a>
         </article>
         <article data-id="pic" data-category="tools" data-tags="픽툴 pictool 이미지 사진 편집 image photo editor">
           <a href="./site/">
-            <div class="cover"><i class="art"></i></div>
+            <div class="cover" aria-hidden="true"><span class="crop-frame"></span></div>
             <h3><span data-en="PicTool">픽툴</span><svg aria-hidden="true"><use href="#go"/></svg></h3>
-            <p data-en="Compress, crop, resize, and convert images.">이미지 압축부터 크기 조절, 포맷 변환까지</p>
+            <p data-en="Crop, compress and convert photos.">사진 자르기, 용량 줄이기, 파일 형식 바꾸기</p>
           </a>
         </article>
         <article data-id="api" data-category="tools" data-tags="api tester REST HTTP GET POST 클라이언트 테스트 developer 개발">
           <a href="./apps/api_tester.html">
-            <div class="cover"><i class="art"></i></div>
+            <div class="cover" aria-hidden="true"><code><b>GET</b> /posts/1<br><strong>200 OK</strong><br><span>{ "id": 1, "userId": 1, … }</span></code></div>
             <h3>API Tester<svg aria-hidden="true"><use href="#go"/></svg></h3>
-            <p data-en="Send HTTP requests and inspect responses.">브라우저에서 REST API 요청과 응답 확인</p>
-          </a>
-        </article>
-        <article data-id="grz" data-category="games" data-tags="와룡전기 grz 전략 삼국지 고전 유비 strategy retro three kingdoms waryong">
-          <a href="./apps/grz/">
-            <div class="cover"><i class="art"></i></div>
-            <h3><span data-en="Waryong Jeongi">와룡전기</span><svg aria-hidden="true"><use href="#go"/></svg></h3>
-            <p data-en="Lead a Three Kingdoms campaign in Korean.">도시를 키우고 장수를 지휘하는 삼국지 전략 게임</p>
+            <p data-en="Send an HTTP request and check the response.">HTTP 요청을 보내고 응답 헤더와 본문 확인</p>
           </a>
         </article>
         <article data-id="dex" data-category="tools" data-tags="dex inspector android apk aab 안드로이드 패키지 분석 developer 개발">
           <a href="./apps/dex_inspector.html">
-            <div class="cover"><i class="art"></i></div>
+            <div class="cover" aria-hidden="true"><code>classes.dex<span>com.purehero</span><span>MainActivity</span><span>onCreate()</span></code></div>
             <h3>DEX Inspector<svg aria-hidden="true"><use href="#go"/></svg></h3>
-            <p data-en="Explore Android packages and DEX files.">APK, AAB, DEX 파일의 내부 구조 분석</p>
+            <p data-en="Find classes in APK, AAB and DEX files.">APK, AAB, DEX 파일에서 클래스와 메서드 찾기</p>
           </a>
         </article>
         <article data-id="ai" data-category="guides" data-tags="AI 활용법 인공지능 썸네일 스티커 상품 사진 프롬프트 prompts ChatGPT Gemini thumbnails stickers guide">
           <a href="./site/#ai">
-            <div class="cover"><i class="art"></i></div>
+            <div class="cover" aria-hidden="true"><svg class="sample" viewBox="0 0 320 240"><use href="./site/pictool/lessons.svg#sticker"/></svg></div>
             <h3><span data-en="AI Image Guide">AI 이미지 가이드</span><svg aria-hidden="true"><use href="#go"/></svg></h3>
-            <p data-en="Make product shots, stickers, and thumbnails.">상품 사진, 스티커, 썸네일을 만드는 프롬프트</p>
+            <p data-en="Prompts for product photos, stickers and thumbnails.">상품 사진, 스티커, 썸네일용 프롬프트 예시</p>
           </a>
         </article>
       </div>
       <div id="no-saves" hidden>
         <svg aria-hidden="true"><use href="#bookmark"/></svg>
-        <h3 data-en="No saved projects yet">아직 저장한 프로젝트가 없어요</h3>
-        <p data-en="Use a bookmark to keep a project here on this browser.">프로젝트의 북마크를 누르면 이 브라우저에 저장됩니다.</p>
+        <h3 data-en="No saved projects yet">저장한 프로젝트가 없습니다</h3>
+        <p data-en="Bookmark a project to find it here on this browser.">다시 쓰고 싶은 도구나 게임의 북마크를 눌러 두세요.</p>
         <button type="button" data-en="Browse all projects">모든 프로젝트 보기</button>
       </div>
       <p class="sr" role="status" id="project-status"></p>
     </section>
     <section id="blog" aria-labelledby="blog-title">
       <div class="section-heading">
-        <h2 id="blog-title" data-en="From the blog">블로그 추천 글</h2>
+        <h2 id="blog-title" data-en="Blog posts">블로그 글</h2>
         <a class="view-all" href="./blog/"><span data-en="Read the blog">블로그 전체 보기</span><svg aria-hidden="true"><use href="#right"/></svg></a>
       </div>
       <div class="posts">

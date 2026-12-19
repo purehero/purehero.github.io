@@ -2,7 +2,14 @@
 
 [첫 화면](../../index.html)은 이 폴더의 스타일, 스크립트, 그림과 글꼴을 사용한다. 다른 서비스의 경로를 바꾸지 않고 이 페이지가 게임, 도구와 블로그로 연결한다.
 
-## 그림
+## 현재 홈에 쓰는 그림
+
+- [책상](desk.svg)은 Purehero 로봇과 블록 퍼즐, 코드 편집기를 그린 SVG다. [공유 이미지](share.png)는 이 그림 위에 홈 로고와 제목을 배치해 브라우저에서 1200×630 크기로 캡처했다.
+- 스택 배틀은 [게임 로고](../../apps/stack-battle/assets/logo.svg)를 쓴다.
+- 픽툴은 [편집용 풍경](../pictool/landscape.svg)과 [실습용 스티커](../pictool/lessons.svg)의 `sticker` 심볼을 쓴다. API Tester와 DEX Inspector는 HTML로 응답 예시와 클래스 구조를 표시한다.
+- [로고와 파비콘](mark.svg)은 홈에서 공통으로 쓴다.
+
+## 이전 홈의 그림과 생성 기록
 
 두 그림은 내장 `image_gen.imagegen` 도구로 투명한 배경을 지정해 생성했다. 아래에 생성할 때 쓴 원문을 남긴다. 파일은 원래 해상도인 1536×1024를 유지하고 `cwebp -m 6 -q 88 -alpha_q 95`로 변환했다.
 
@@ -14,7 +21,7 @@ Use case: stylized-concept. Produce a hero artwork asset as a wide 3:2 landscape
 
 ### [프로젝트 그림 여섯 개](projects.webp)
 
-한 장을 3열 2행으로 나눠 카드에 표시한다. 작품 순서나 여백을 바꿀 때는 [home.css](home.css)의 각 `data-id`에 지정한 `--art` 위치를 확인한다.
+이전 홈에서 한 장을 3열 2행으로 나눠 카드에 표시했다.
 
 ```text
 Use case: stylized-concept. One perfectly aligned digital product icon sprite sheet on a TRANSPARENT canvas, wide landscape 3:2 ratio, 1536 x 1024 pixels. The sheet comprises exactly 6 isolated premium 3D object clusters arranged as a precise rectangular grid of 3 equal square columns x 2 equal square rows, no grid lines or cell outlines. The six centers must be exactly at (16.67%,25%), (50%,25%), (83.33%,25%), (16.67%,75%), (50%,75%), (83.33%,75%) respectively. Keep each object INSIDE its own invisible square with comfortable equal clear margins on all sides, each cluster occupying roughly 75 percent of its square. Transparent space between every cluster. No solid backdrop, no platforms behind the icons, no shadows outside the objects.
@@ -27,8 +34,6 @@ BOTTOM CENTER. A small open cobalt blue cardboard software package box containin
 BOTTOM RIGHT. A tilted violet magic wand with gold tip pointing diagonally up to a large luminous lavender iridescent 4-point sparkle with two small gold glints. Make this an iconic composition.
 Strict: three objects across the top row, three across bottom row. No badges, lettering, branding, alphabet or numbers anywhere, no labels. No duplicated items, no overlaps between clusters, 6 separate items, transparent PNG sprite sheet.
 ```
-
-[로고와 파비콘](mark.svg)은 이 페이지용으로 직접 만든 벡터 그래픽이다.
 
 ## 글꼴
 

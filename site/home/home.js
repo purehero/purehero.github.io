@@ -343,8 +343,8 @@
 
   function localize() {
     root.lang = language.value === 'auto' ? (navigator.language.toLowerCase().startsWith('ko') ? 'ko' : 'en') : language.value
-    document.title = text(pageTitle, 'Purehero — Browser games, creative tools, and tech blog')
-    description.content = text(pageDescription, 'Play StackBattle, edit photos in PicTool, explore developer tools, and read about AI and code.')
+    document.title = text(pageTitle, 'Purehero | Games & tools')
+    description.content = text(pageDescription, 'Play StackBattle, edit photos in PicTool, test APIs and inspect Android packages in your browser.')
     for (const [node, ko, en] of translated) node.textContent = text(ko, en)
     for (const node of all('[data-label]')) node.setAttribute('aria-label', t(node.dataset.label))
     one('#language-name').textContent = text('한국어', 'English')

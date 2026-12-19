@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0a1021">
-  <meta name="description" content="스택 배틀에서 무한 모드와 미션 30개를 즐기고 컴퓨터 또는 Android 앱 플레이어와 대전하세요. Play Stack Battle solo, against the computer or online with Android players.">
+  <meta name="description" content="스택 배틀은 줄을 지워 상대에게 공격을 보내는 블록 퍼즐입니다. 미션 30개, 무한 모드, 컴퓨터 대전과 웹·Android 간 온라인 대전을 지원합니다.">
   <title>StackBattle · 스택 배틀</title>
   <link rel="icon" href="./assets/icon.png">
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.mjs?v=20261219-2"></script>
+  <link rel="stylesheet" href="./style.css?v=20261219-3">
+  <script type="module" src="./app.mjs?v=20261219-3"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -40,15 +40,12 @@
         <button class="tool" id="recordsButton" data-label="records"><svg><use href="#trophy"/></svg><span data-text="records"></span></button>
         <button class="tool" id="helpButton" data-label="help"><svg><use href="#help"/></svg><span data-text="help"></span></button>
         <button class="tool" id="soundButton" data-label="sound"><svg><use href="#speaker"/></svg></button>
-        <button class="tool" id="langButton" data-label="lang">EN</button>
+        <button class="tool" id="langButton" data-text="lang" lang="en">English</button>
       </nav>
     </header>
     <main id="home">
       <section class="hero">
-        <div class="headline">
-          <h1><img src="./assets/logo.svg" alt="Stack Battle"></h1>
-          <p data-text="slogan"></p>
-        </div>
+        <h1 class="headline"><img src="./assets/logo.svg" alt="StackBattle"></h1>
         <canvas id="art" width="1100" height="840" aria-hidden="true"></canvas>
       </section>
       <section class="modes" data-label="chooseMode">
@@ -68,13 +65,10 @@
           <svg class="go"><use href="#arrow"/></svg>
         </button>
       </section>
-      <div class="android-cta" id="androidCTA">
-        <img src="./assets/icon.png" width="46" height="46" alt="">
-        <span data-text="android"></span>
-        <a href="https://play.google.com/store/apps/details?id=com.purehero.stackrelay" target="_blank" rel="noopener noreferrer">
-          <span data-text="install"></span><svg><use href="#external"/></svg>
-        </a>
-      </div>
+      <a class="android-cta" id="androidCTA" href="https://play.google.com/store/apps/details?id=com.purehero.stackrelay" target="_blank" rel="noopener noreferrer">
+        <img src="./assets/icon.png" width="34" height="34" alt="">
+        <span data-text="install"></span><svg aria-hidden="true"><use href="#external"/></svg>
+      </a>
     </main>
     <main id="play" hidden>
       <div class="matchbar">
