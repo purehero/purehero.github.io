@@ -97,12 +97,13 @@ blog/
   p/<slug>.html           # ← 빌드 산출물 (본문 baked)
   index.html              # 홈 (목록 JSON 아일랜드를 빌드가 갱신)
   post.html               # 예전 ?id= 링크 → 새 slug 리다이렉터 (빌드 생성)
+  auth.js                 # 블로그와 개인정보처리방침 관리자 화면의 Google 로그인
   common.js               # 테마·헤더·코드 하이라이트·댓글용 Firebase
   post.js                 # 글 페이지 클라이언트 로직
   templates.js            # 홈 히어로/카드/목록 렌더러
   style.css               # 테마별 팔레트 + 레이아웃
   firebase-config.js      # firebaseConfig · ADMIN_EMAILS · SITE
-  firestore.rules         # 댓글과 조회수 규칙 (Firebase 콘솔에서 배포)
+  firestore.rules         # 댓글과 조회수, 비공개 방침 열람 규칙 (Firebase 콘솔에서 배포)
   tools/
     build.py              # 원고 검증 및 블로그 HTML 생성
     pages.py              # 새 디렉터리에 배포본 생성 및 내부 링크 검사
@@ -116,6 +117,7 @@ blog/
 ## Firebase (댓글, 로그인, 조회수)
 
 정적 사이트에는 서버가 없으므로 댓글은 Firestore 에 저장합니다.
+관리자 계정은 [개인정보처리방침 열람](../README.md#개인정보처리방침-열람)에도 사용합니다.
 
 1. `firebase-config.js` 의 `firebaseConfig` / `ADMIN_EMAILS` / `SITE` 확인
    - ⚠️ `ADMIN_EMAILS` 는 [`firestore.rules`](firestore.rules) 의 `adminEmails()` 목록과 **동일하게** 유지

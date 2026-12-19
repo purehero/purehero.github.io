@@ -1,6 +1,7 @@
 """원고에서 블로그를 새로 만들고 검사한 전체 GitHub Pages 배포본을 준비한다."""
 import argparse
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -40,11 +41,53 @@ def copy_static(root: Path, site: Path):
     ignore = shutil.ignore_patterns(".*", "node_modules", "_network", "tests", "*.md", "__pycache__")
     for name in ("apps", "doc", "site", "video", "blog/assets"):
         shutil.copytree(root / name, site / name, ignore=ignore, symlinks=True)
-    for name in ("common.js", "firebase-config.js", "post.js", "templates.js", "style.css"):
+    for name in ("auth.js", "common.js", "firebase-config.js", "post.js", "templates.js", "style.css"):
         shutil.copyfile(root / "blog" / name, site / "blog" / name)
     for file in site.rglob("*"):
         if file.is_symlink():
             raise ValueError(f"배포 파일에 심볼릭 링크가 있습니다: {file.relative_to(site)}")
+
+
+class PolicyInfo(HTMLParser):
+    """공개 방침마다 다른 언어 전환 방식에서 제목과 지원 언어만 읽는다."""
+
+    def __init__(self):
+        super().__init__()
+        self.title = ""
+        self.in_title = False
+        self.languages = set()
+
+    def handle_starttag(self, tag, attrs):
+        self.in_title = tag == "title"
+        a = dict(attrs)
+        for lang in ("ko", "en"):
+            if (a.get("lang") == lang or a.get("data-lang") == lang
+                    or a.get("id") in (lang, f"lang-{lang}") or f"data-{lang}" in a):
+                self.languages.add(lang)
+
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self.in_title = False
+
+    def handle_data(self, data):
+        if self.in_title:
+            self.title += data
+
+
+def public_policies(site: Path):
+    # 공개된 패키지별 index.html만 대상이다. 삭제 안내, 가이드, 업무 문서는 제외한다.
+    policies = []
+    for page in sorted((site / "doc/privacy").glob("*/index.html")):
+        package = page.parent.name
+        if not re.fullmatch(r"[A-Za-z]\w*(?:\.[A-Za-z]\w*)+", package, re.ASCII):
+            continue
+        info = PolicyInfo()
+        info.feed(page.read_text(encoding="utf-8"))
+        info.close()
+        title = re.split(r"개인정보\s*처리\s*방침|Privacy Policy", info.title, maxsplit=1, flags=re.I)[0]
+        policies.append({"package": package, "name": title.strip(" \n—-·|/") or package,
+                         "languages": sorted(info.languages, reverse=True)})
+    return policies
 
 
 class LocalLinks(HTMLParser):
@@ -80,6 +123,9 @@ def check_site(site: Path):
         raise ValueError("블로그 목록과 생성된 글 주소가 일치하지 않습니다.")
 
     errors = []
+    admin = site / "site/admin/index.html"
+    if admin.is_file():
+        pages.append(admin)
     for page in [site / "index.html", blog / "index.html", *pages, *(blog / "posts").glob("*.html")]:
         links = LocalLinks(site, page)
         links.feed(page.read_text(encoding="utf-8"))
@@ -97,6 +143,10 @@ def build_site(root: Path, output: Path):
         posts = build_blog(root / "blog", site / "blog")
         redirect_legacy_posts(site, posts)
         copy_static(root, site)
+        admin = site / "site/admin"
+        if (admin / "index.html").is_file():
+            (admin / "public-policies.json").write_text(
+                json.dumps(public_policies(site), ensure_ascii=False), encoding="utf-8")
         check_site(site)
         shutil.move(site, output)
     print(f"사이트 검사 완료 — {output}")

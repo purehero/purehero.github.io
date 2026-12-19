@@ -1,34 +1,30 @@
 // =============================================================================
 // common.js — 정적 블로그 공통 유틸 (헤더, 테마, 코드 하이라이트, 댓글용 Firebase)
 // 글 본문은 빌드 시 정적 HTML 로 baked 되므로 이 파일은 본문을 렌더하지 않는다.
-// Firebase 는 오직 댓글 + Google 로그인에만 쓴다.
+// 관리자 화면에서도 같은 Google 로그인 상태를 사용한다.
 // 모든 페이지에서 ESM 으로 import 합니다.
 // =============================================================================
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getFirestore, collection, getDocs, addDoc, query, orderBy, serverTimestamp,
   doc, getDoc, setDoc, increment,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {
-  getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged,
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
 import hljs from "https://cdn.jsdelivr.net/npm/highlight.js@11/+esm";
 
-import { firebaseConfig, ADMIN_EMAILS, SITE } from "./firebase-config.js";
+import { auth, login, logout, onUser, isAdmin } from "./auth.js";
+import { ADMIN_EMAILS, SITE } from "./firebase-config.js";
 
 // ---- Firebase 핸들 (댓글/인증 전용) -----------------------------------------
-const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app);
-export const auth = getAuth(app);
+export const db = getFirestore(auth.app);
 
 // Firestore(댓글) / Auth 재-export
 export {
   collection, getDocs, addDoc, query, orderBy, serverTimestamp,
   doc, getDoc, setDoc, increment,
-  GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged,
+  auth, login, logout, onUser, isAdmin,
 };
+export { GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 export { SITE, ADMIN_EMAILS };
 
 // ---- 조회수 (Firestore: views/<slug>) ---------------------------------------
@@ -132,22 +128,6 @@ export function applyTheme(id) {
   if (light) light.disabled = def.dark;
   if (darkCss) darkCss.disabled = !def.dark;
   window.dispatchEvent(new CustomEvent("themechange", { detail: { theme: def.id } }));
-}
-
-export function isAdmin(user) {
-  return !!user && ADMIN_EMAILS.includes((user.email || "").toLowerCase());
-}
-
-export function login() {
-  return signInWithPopup(auth, new GoogleAuthProvider());
-}
-export function logout() {
-  return signOut(auth);
-}
-
-// user 상태를 콜백으로 전달. 반환값은 unsubscribe.
-export function onUser(cb) {
-  return onAuthStateChanged(auth, cb);
 }
 
 // ---- 코드 하이라이트 --------------------------------------------------------
@@ -254,6 +234,12 @@ export function mountHeader(active = "") {
   onUser((user) => {
     slot.innerHTML = "";
     if (user) {
+      if (isAdmin(user)) {
+        const admin = document.createElement("a");
+        admin.href = base + "../site/admin/";
+        admin.textContent = "관리자";
+        slot.appendChild(admin);
+      }
       if (user.photoURL) {
         const img = document.createElement("img");
         img.className = "avatar";
