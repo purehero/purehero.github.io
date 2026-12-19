@@ -179,12 +179,10 @@ article > a { display: block; border-radius: 23px; height: 100% }
 [data-id=stack] { --from: #918aff; --to: #7161e6; --art: 1% 2% }
 [data-id=pic] { --from: #ffd7de; --to: #ffb9cd; --art: 50% 2% }
 [data-id=api] { --from: #a6f3e4; --to: #65d4c7; --art: 100% 2% }
-[data-id=grz] { --from: #ffe7af; --to: #ffcc87; --art: 1.3% 100% }
 [data-id=dex] { --from: #b7e2ff; --to: #76b9ff; --art: 50.5% 100% }
 [data-id=ai] { --from: #e6cbff; --to: #c4a2ff; --art: 100% 100% }
 [data-id=api] .art { height: 91% }
-[data-id=grz] .art { height: 85% }
-[data-id=grz] .cover::after, [data-id=pic] .cover::after { left: 82%; top: 46%; transform: rotate(12deg) }
+[data-id=pic] .cover::after { left: 82%; top: 46%; transform: rotate(12deg) }
 .save {
   position: absolute; top: 15px; right: 15px; z-index: 1; background: #ffffffd6; color: #272840; backdrop-filter: blur(6px);
   height: 37px; width: 37px; transition: transform .18s, background .15s;
@@ -356,7 +354,7 @@ footer > span { font-size: 14px; color: var(--dim) }
   .project-grid p { font-size: 13.5px; margin-inline: 1px; line-height: 1.46; overflow-wrap: break-word }
   .cover { aspect-ratio: 1.23; border-radius: 17px }
   .cover::after { left: 9%; top: 26%; width: 6px; height: 6px; box-shadow: -3px 46px 0 -1px }
-  .art, [data-id=api] .art, [data-id=grz] .art { height: 76%; bottom: 6% }
+  .art, [data-id=api] .art { height: 76%; bottom: 6% }
   .save { width: 30px; height: 30px; top: 8px; right: 8px }
   .save::after { content: ""; position: absolute; inset: -6px }
   .save svg { height: 16px; width: 16px }
