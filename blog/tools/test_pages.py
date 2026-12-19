@@ -89,6 +89,24 @@ class PagesTest(unittest.TestCase):
         self.assertEqual(old, (self.blog / "p/first.html").read_bytes())
         self.assertEqual(index, (self.blog / "index.html").read_bytes())
 
+    def test_admin_catalog_only_lists_public_policy_indexes(self):
+        self.post("article")
+        self.write("site/admin/index.html", "관리자")
+        self.write("doc/privacy/com.example.alpha/index.html",
+                   '<html lang="ko"><title>가 &amp; 나 개인정보처리방침</title>본문</html>')
+        self.write("doc/privacy/com.example.beta/index.html",
+                   '<title>Beta — Privacy Policy</title><section id="lang-en"></section>'
+                   '<section id="lang-ko"></section>')
+        for other in ("privacy/com.example.alpha/delete.html", "guide/com.example.guide/index.html",
+                      "works/com.example.work/index.html", "privacy/templates/index.html"):
+            self.write(f"doc/{other}", "<title>제외</title>")
+        build_site(self.root, self.out)
+        catalog = (self.out / "site/admin/public-policies.json").read_text(encoding="utf-8")
+        self.assertEqual(json.loads(catalog), [
+            {"package": "com.example.alpha", "name": "가 & 나", "languages": ["ko"]},
+            {"package": "com.example.beta", "name": "Beta", "languages": ["ko", "en"]},
+        ])
+
     def test_invalid_index_template_stops_build(self):
         self.post("valid")
         self.write("blog/index.html", "<html></html>")

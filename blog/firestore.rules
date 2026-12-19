@@ -2,7 +2,7 @@ rules_version = '2';
 
 // =============================================================================
 // Firestore 보안 규칙 — Firebase 콘솔 > Firestore > 규칙 탭에 붙여넣으세요.
-// 정적 블로그로 전환 후 Firestore 는 "댓글"에만 쓴다. 글 본문/목록은 레포에
+// 댓글, 조회수, 비공개 방침 열람 권한을 정의한다. 블로그 본문/목록은 레포에
 // 커밋된 정적 HTML 이므로 posts 문서 자체는 더 이상 읽고 쓰지 않는다.
 // 댓글 경로: posts/{slug}/comments/{commentId}  (slug = 정적 글 파일명)
 // ADMIN_EMAILS 는 firebase-config.js 의 값과 일치시키세요.
@@ -24,6 +24,11 @@ service cloud.firestore {
     }
     function isSignedIn() {
       return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    // 비공개 방침은 정적 사이트에 넣지 않는다. 웹에서는 관리자도 읽기만 가능하다.
+    match /privatePrivacyPolicies/{packageName} {
+      allow read: if isAdmin() && request.auth.token.firebase.sign_in_provider == "google.com";
     }
 
     // 글(posts) 문서 자체는 정적 파일이므로 접근 불가(기본 거부).
