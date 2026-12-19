@@ -1,6 +1,6 @@
 import {Run,Match,Computer} from './game.mjs?v=20261219-2';
 import {missions} from './missions.mjs';
-import {translate} from './i18n.mjs?v=20261219-2';
+import {translate} from './i18n.mjs?v=20261219-3';
 import {hero,boardRenderer,nextRenderer} from './renderer.mjs?v=20261219-2';
 import {isLAN} from './discovery.mjs?v=20261219-2';
 import {Online} from './online.mjs?v=20261219-2';
@@ -48,10 +48,11 @@ function soundLabel() {
 function updateLanguage() {
   document.documentElement.lang=lang;
   document.title=t('title');
+  document.querySelector('meta[name="description"]').content=t('description');
   document.querySelectorAll('[data-text]').forEach(el=>el.textContent=t(el.dataset.text));
   document.querySelectorAll('[data-label]').forEach(el=>label(el,t(el.dataset.label)));
   document.querySelectorAll('[data-action]').forEach(el=>label(el,t(el.dataset.action)));
-  put('langButton',lang==='ko'?'EN':'한국어');
+  $('langButton').lang=lang==='ko'?'en':'ko';
   soundLabel();
 }
 function element(tag,text='',cls='') {
@@ -111,10 +112,19 @@ function controls() {
 }
 function help() {
   dialog('help',t('help'));
+  const scores=element('dl','','help-scores');
+  for (const [i,points] of [120,320,620,1000].entries()) {
+    const column=element('div');
+    column.append(element('dt',t(i?'lineCount':'singleLine',{n:i+1})),element('dd',t('points',{n:format(points)})));
+    scores.append(column);
+  }
   const license=element('a',t('license'),'navlink');
   license.href='./vendor/NOTICE.txt';license.target='_blank';license.rel='noopener';
-  add(heading('basics'),text('howSolo'),text('missionTip'),heading('online'),text('howBattle'),text('timing'),
-    heading('keyboard'),box(controls()),heading('touch'),text('howTouch'),license);
+  const keys=[heading('keyboard'),box(controls())],touch=[heading('touch'),text('howTouch')];
+  const useTouch=matchMedia('(pointer: coarse)').matches;
+  add(...(useTouch?touch:keys),heading('basics'),text('howSolo'),scores,heading('missions'),text('missionTip'),
+    heading('battleRules'),text('matchGoal'),text('howBattle'),heading('online'),text('settled'),text('timing'),
+    ...(useTouch?keys:touch),license);
 }
 function records() {
   dialog('records',t('records'));
@@ -150,7 +160,10 @@ function newSolo(index) {
 function cpuMenu() {
   dialog('cpu',t('cpu'));
   add(text('cpuRule'));
-  for (const level of ['easy','normal','hard']) add(button(t(level),()=>startCPU(level),level==='normal'?'primary':'secondary',t(level+'Info')));
+  for (const level of ['easy','normal','hard']) {
+    const style=level==='normal'?'primary':'secondary';
+    add(button(t(level),()=>startCPU(level),style+' difficulty',t(level+'Info')));
+  }
   add(line(t('records'),total(profile.cpu)));
 }
 
@@ -487,11 +500,6 @@ requestAnimationFrame(animate);
 
 // Lobby content is built with text nodes. No remote nickname is parsed as HTML.
 let lobby;
-function appLink() {
-  const cta=$('androidCTA').cloneNode(true);
-  cta.removeAttribute('id');
-  return cta;
-}
 function openLobby() {
   online?.close();online=null;
   dialog('online',t('online'),goHome);
@@ -507,8 +515,12 @@ function openLobby() {
   const details=element('details','','local-connect');
   const ip=element('input');
   ip.type='text';ip.placeholder='192.168.0.10';ip.id='wifiIP';ip.autocomplete='off';ip.maxLength=15;
-  label(ip,t('wifi'));ip.oninput=()=>ip.setCustomValidity('');
-  details.append(element('summary',t('wifi')),text('wifiHint'),ip);
+  const ipLabel=element('label',t('ipLabel'));
+  ipLabel.htmlFor=ip.id;
+  ip.oninput=()=>ip.setCustomValidity('');
+  const appLink=element('a',t('install'),'navlink');
+  appLink.href=$('androidCTA').href;appLink.target='_blank';appLink.rel='noopener noreferrer';
+  details.append(element('summary',t('wifi')),text('allowTip'),appLink,text('wifiHint'),ipLabel,ip);
   const find=button(t('find'),()=>{
     const localIP=ip.value.trim();
     if (localIP && !isLAN(localIP)) {details.open=true;ip.setCustomValidity(t('invalidIP'));ip.reportValidity();return;}
@@ -522,7 +534,7 @@ function openLobby() {
   },'primary');
   find.id='find';
   field.addEventListener('keydown',e=>{if (e.key==='Enter'&&!e.isComposing) find.click();});
-  add(nameLabel,field,toggle,details,find,text('allowTip'),text('timing'),element('div',t('privacy'),'notice-text'),appLink());
+  add(nameLabel,field,toggle,details,find,text('timing'),element('div',t('privacy'),'notice-text'));
 }
 function lobbyView() {
   dialog('lobby',t('online'),goHome);
@@ -535,19 +547,19 @@ function lobbyView() {
   const quick=button(t('quick'),()=>{if (!lobby.pending) $('peers').firstElementChild?.click();},'primary');
   quick.id='quick';
   const edit=button(t('back'),openLobby,'navlink');edit.id='editLobby';
-  add(info,message,listing,quick,ranked,peers,text('allowTip'),edit,appLink());
+  add(info,message,listing,quick,ranked,peers,edit);
   updateLobby();
 }
 function updateLobby() {
   if (popup!=='lobby') return;
   const {peers,pending,status,listing}=lobby;
   const visible=peers.size && ['searching','empty','offline'].includes(status)?'found':status;
-  put('lobbyStatus',t(visible,{n:peers.size,name:lobby.target}));
+  const message=visible==='error'&&!globalThis.isSecureContext?'insecure':visible;
+  put('lobbyStatus',t(message,{n:peers.size,name:lobby.target}));
   $('lobbyStatus').classList.toggle('error',['error','unavailable','offline','expired','rejected',
     'busy','routeError','replyError','joinError'].includes(status));
   put('listing',listing?t(listing):'');
   show('listing',Boolean(listing));
-  put('editLobby',t(status==='error'?'retry':'back'));
   const list=$('peers');
   show('quick',peers.size>1);show('ranked',peers.size>1);
   $('quick').disabled=pending;
@@ -570,7 +582,7 @@ function updateLobby() {
     const stats=entry.querySelector('small');
     stats.textContent=total(peer.record);
     if (peer.rtt) stats.append(element('em',peer.rtt+' ms',peer.rtt>180?'slow':peer.rtt>100?'medium':'fast'));
-    label(entry,peer.name+' · '+t('request'));
+    entry.title=peer.name+' · '+t('request');
   }
 }
 function onNetwork(event) {
