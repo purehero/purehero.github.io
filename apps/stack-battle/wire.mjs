@@ -1,6 +1,6 @@
 // The Android Stack Relay host starts with JSON. Peers can negotiate packed
 // boards (format2) and acknowledged board revisions + a precise clock (format3).
-import { W, H, SECONDS } from './game.mjs';
+import { W, H, SECONDS } from './game.mjs?v=20261219-2';
 const phases = ['lobby','countdown','play','finishing','result'];
 export const terminal = phase => phase==='finishing' || phase==='result';
 const int = (n,lo,hi) => Number.isInteger(n) && n>=lo && n<=hi;
@@ -59,7 +59,8 @@ export class Encoder {
     this.confirmed=[0,0];
   }
   command(cmd) {
-    if (cmd==='format4') {this.web=true;this.version=3;}
+    if (cmd==='format5') {this.web=true;this.settled=true;this.version=3;}
+    else if (cmd==='format4') {this.web=true;this.version=3;}
     else if (cmd==='format3') this.version=3;
     else if (cmd==='format2') this.version=Math.max(2,this.version);
     else if (cmd==='boards?') this.confirmed.fill(0);
@@ -93,13 +94,15 @@ export class Encoder {
       const key=stable?JSON.stringify([state.round,placed,this.ids,state.combo,
         data[6].slice(3),data[7].slice(3)]):null;
       if (stable && key===this.baseline && data[6][0]===null && data[7][0]===null) {
-        return JSON.stringify([this.reference,this.ack,Math.round(remaining*1000),
-          data[6][1]+data[6][2],data[7][1]+data[7][2]]);
+        const move=[this.reference,this.ack,Math.round(remaining*1000),data[6][1]+data[6][2]];
+        if (!this.settled || state.opponent.tile) move.push(data[7][1]+data[7][2]);
+        return JSON.stringify(move);
       }
       this.reference++;
       this.baseline=key;
     }
-    return JSON.stringify({ref:this.web?this.reference:undefined,ack:this.web?this.ack:undefined,placed:this.web?placed:undefined,type:v3?'state3':'state2',data,v:v3?this.ids:undefined,
+    return JSON.stringify({format5:this.web && !this.settled && this.reference===1?true:undefined,
+      ref:this.web?this.reference:undefined,ack:this.web?this.ack:undefined,placed:this.web?placed:undefined,type:v3?'state3':'state2',data,v:v3?this.ids:undefined,
       fall:state.you.clear?.fall,combo:state.combo,lines:state.lines,elapsed:state.elapsed});
   }
 }
@@ -145,15 +148,16 @@ export class Decoder {
     try {
       message=JSON.parse(payload);
       if (Array.isArray(message)) {
-        if (message.length!==5 || !revision(message[0]) || !int(message[1],0,999999) ||
+        if (![4,5].includes(message.length) || !revision(message[0]) || !int(message[1],0,999999) ||
             !int(message[2],0,SECONDS*1000) || !message.slice(3).every(s=>typeof s==='string' && /^[a-f0-9]{16}$/.test(s))) return false;
         if (prev?.phase!=='play'||prev.ref!==message[0]) {
           if (now>=this.needSync) {this.send('boards?');this.needSync=now+500;}
           return false;
         }
         const move=(view,cells)=>({...view,piece:unpackCells(cells.slice(0,8)),ghost:unpackCells(cells.slice(8))});
+        if (message.length===4 && prev.opponent.tile!==0) return false;
         state={...prev,remaining:message[2]/1000,ack:message[1],
-          you:move(prev.you,message[3]),opponent:move(prev.opponent,message[4])};
+          you:move(prev.you,message[3]),opponent:message.length===4?prev.opponent:move(prev.opponent,message[4])};
         message=state;
       } else if (message.type==='state') {
         state=message;
@@ -179,7 +183,10 @@ export class Decoder {
         }
       } else return false;
       if (!validState(state,prev,this.rematch)) return false;
+      if (prev?.ref && prev.round===state.round &&
+          (!state.ref || state.ref<prev.ref || state.ack<prev.ack || state.placed<prev.placed)) return false;
     } catch { return false; }
+    if (state.ref && message.format5===true) this.supportsFormat5=true;
     state.combo=int(message.combo,2,10000)?message.combo:undefined;
     state.elapsed=int(message.elapsed,0,SECONDS)?message.elapsed:undefined;
     state.lines=list(message.lines,2,2,count)?message.lines:undefined;

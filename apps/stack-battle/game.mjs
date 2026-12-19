@@ -312,10 +312,14 @@ export class Match {
       }
     }
   }
-  view(seat=0) {
+  view(seat=0,settledOnly=false) {
+    const rival=this.players[1-seat];
     const view={type:'state',phase:this.displayPhase,remaining:Math.ceil(this.remaining),round:this.round,
       winner:this.winner,ready:this.ready,interrupted:this.interrupted,
-      you:this.players[seat].view(),opponent:this.players[1-seat].view()};
+      you:this.players[seat].view(),opponent:settledOnly?{
+        board:rival.board,score:rival.score,incoming:rival.incoming.length,
+        piece:[],ghost:[],tile:0,next:[],hold:-1,sent:0,cancelled:0
+      }:rival.view()};
     if (this.players[seat].combo>1) view.combo=this.players[seat].combo;
     if (this.phase==='result') {
       view.lines=this.players.map(p=>p.lines);
@@ -450,33 +454,49 @@ function samePose(expected,actual,down) {
 
 export class Prediction {
   pending=[];
+  lifetime=1500;
   enqueue(state,action,seq,now) {
     const before=this.pending.at(-1)?.view??state.you;
     const view=projectInput(before,action);
-    if (view && this.pending.length<32) this.pending.push({action,seq,now,view,before});
+    if (!view || this.pending.length>=64) return false;
+    this.pending.push({action,seq,now,view,before});
+    return true;
   }
-  reconcile(state,now) {
+  reconcile(state,now,rtt) {
+    this.lifetime=Math.min(3500,Math.max(1500,(rtt??0)*2+250));
     if (state.phase!=='play' || state.you.clear || this.round!==state.round) this.pending=[];
     this.round=state.round;
     if (!this.pending.length) return;
     if (state.ack!==undefined) {
       this.pending=this.pending.filter(input=>input.seq>state.ack);
     } else {
-      // Android has no input sequence field. Match the most recent reachable
-      // pose on this board, ignoring gravity between the input and its echo.
+      // An Android host has no input sequence field. A left/right/left burst
+      // visits the same position twice. Retire the earliest matching prefix,
+      // keeping the rest visible while the other replies are in flight.
       const actual=state.you;
-      const board=JSON.stringify(actual.board);
-      let confirmed=-1;
+      const sameBoard=view=>view.board===actual.board || view.board.every((row,y)=>
+        row.every((tile,x)=>tile===actual.board[y][x]));
+      const before=this.pending[0].before;
+      const unchanged=sameBoard(before) && samePose(before,actual,true);
+      let confirmed=-1,offset=Infinity;
       for (const [i,item] of this.pending.entries()) {
-        if (JSON.stringify(item.view.board)!==board) continue;
-        if (item.action==='drop' || samePose(item.view,actual,item.action==='down')) confirmed=i;
+        if (!sameBoard(item.view)) continue;
+        // A snapshot caused by the rival or gravity can predate our input.
+        if (unchanged && now-item.now<(rtt??150)*.7) continue;
+        if (item.action==='drop') confirmed=i;
+        if (!samePose(item.view,actual,item.action==='down')) continue;
+        // Several down inputs may be folded into one native update. Match
+        // the exact height first and allow gravity as a fallback.
+        const distance=Math.abs(item.view.piece[0][1]-actual.piece[0][1]);
+        if (distance<offset) {confirmed=i;offset=distance;}
+        if (!distance) break;
       }
-      if (confirmed<0 && JSON.stringify(this.pending[0].before.board)!==board) this.pending=[];
+      if (confirmed<0 && !sameBoard(before)) this.pending=[];
       this.pending.splice(0,confirmed+1);
     }
     let view=state.you;
     this.pending=this.pending.filter(input=>{
-      if (now-input.now>1500) return false;
+      if (now-input.now>this.lifetime) return false;
       const after=projectInput(view,input.action);
       if (!after) return false;
       input.before=view;
@@ -486,7 +506,7 @@ export class Prediction {
   }
   apply(state,now) {
     if (!state || !this.pending.length) return state;
-    if (now-this.pending[0].now>1500 || state.phase!=='play') {this.pending=[];return state;}
+    if (now-this.pending[0].now>this.lifetime || state.phase!=='play') {this.pending=[];return state;}
     return {...state,you:this.pending.at(-1).view};
   }
 }

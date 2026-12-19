@@ -130,3 +130,40 @@ test('web peers handle latency, verify a result once, and agree on the rematch',
   host.event({kind:'disconnected'});guest.event({kind:'disconnected'});
   assert.equal(records.length,2);
 });
+
+test('Godot format4 handles movement and results without activating web-only capabilities',()=>{
+  const packets=readFileSync(new URL('./godot-format4.ndjson',import.meta.url),'utf8').trim().split('\n');
+  const guest=new Online(()=>{},()=>{}),sent=[];
+  guest.link={send:line=>{sent.push(line);return true;},rtt:520};
+  guest.event({kind:'guest',name:'Player',confirmed:true});
+  for (const data of packets) {
+    const before=guest.decoder.state;
+    guest.event({kind:'state',data});
+    assert.notEqual(guest.decoder.state,before);
+  }
+  assert.equal(guest.view().phase,'result');
+  assert.equal(guest.view().you.score,620);
+  assert.ok(!sent.includes('format5'));
+  assert.ok(!sent.includes('boards?'));
+});
+
+test('a late frame cannot undo an acknowledged input or replace a newer board',()=>{
+  const match=new Match(1,180,45),encoder=new Encoder();
+  const decoder=new Decoder(command=>encoder.command(command));
+  encoder.command('format5');
+  match.tick(3);
+  const send=()=>encoder.encode(match.view(1,true),match.remaining,match.players[1].placed);
+  const first=send();
+  assert.ok(decoder.receive(first,1));
+  match.act(1,'left');encoder.ack++;
+  const older=send();
+  assert.ok(decoder.receive(older,2));
+  match.act(1,'right');encoder.ack++;
+  assert.ok(decoder.receive(send(),3));
+  assert.equal(decoder.receive(older,4),false);
+  match.act(1,'drop');encoder.ack++;
+  assert.ok(decoder.receive(send(),5));
+  assert.equal(decoder.receive(first,6),false);
+  assert.deepEqual(decoder.state.you.board,match.players[1].board);
+  assert.equal(decoder.state.ack,3);
+});

@@ -4,10 +4,10 @@ import {Match,plan} from '../game.mjs';
 import {Encoder,Decoder} from '../wire.mjs';
 import assert from 'node:assert/strict';
 
-const reports=[1,2,3,4].map(version=>{
+const reports=[[1],[2],[3],[4],[3,true],[5,true]].map(([version,settled=false])=>{
   const encoder=new Encoder();
   encoder.command('format'+version);
-  const stats={version,encoder,bytes:0,ackBytes:0,motionBytes:0,motions:0};
+  const stats={version,settled,encoder,frames:0,bytes:0,ackBytes:0,motionBytes:0,motions:0};
   stats.decoder=new Decoder(cmd=>{encoder.command(cmd);stats.ackBytes+=Buffer.byteLength(cmd)+1;});
   return stats;
 });
@@ -25,19 +25,28 @@ for (;tick<60*186;tick++) {
       if (p.clearing || tick%(seat?10:11)) continue;
       if (!inputs[seat].length) inputs[seat]=plan(p,'normal');
       match.act(seat,inputs[seat].shift());
-      if (seat) reports[3].encoder.ack++;
+      if (seat) for (const s of reports) if (s.encoder.web) s.encoder.ack++;
     }
   }
-  const state=match.view(1);
-  const key=JSON.stringify(state,(k,v)=>['progress','remaining'].includes(k)?undefined:v);
+  const state=match.view(1),fixed=match.view(1,true);
+  const signatureOf=view=>JSON.stringify(view,(k,v)=>['progress','remaining'].includes(k)?undefined:v);
+  const key=signatureOf(state);
   if (signature!==key) {
     frames++;
     signature=key;
+    const locked=signatureOf(fixed);
     for (const s of reports) {
-      const frame=s.encoder.encode(state,match.remaining,match.players[1].placed);
+      if (s.settled && s.previous===locked) continue;
+      s.previous=locked;
+      s.frames++;
+      const view=s.settled?fixed:state;
+      const frame=s.encoder.encode(view,match.remaining,match.players[1].placed);
       const bytes=Buffer.byteLength(frame)+1;
       assert.ok(s.decoder.receive(frame,tick*1000/60));
       assert.deepEqual(s.decoder.state.you.board,state.you.board);
+      assert.deepEqual(s.decoder.state.you.piece,state.you.piece);
+      assert.deepEqual(s.decoder.state.opponent.board,view.opponent.board);
+      assert.equal(s.decoder.state.opponent.score,state.opponent.score);
       s.bytes+=bytes;
       if (frame.startsWith('[')) {s.motionBytes+=bytes;s.motions++;}
     }
@@ -47,6 +56,7 @@ for (;tick<60*186;tick++) {
 Math.random=previousRandom;
 const seconds=(tick+1)/60;
 console.log(frames+' snapshots, '+seconds.toFixed(1)+' seconds. Board acknowledgements are counted separately.');
-console.table(reports.map(s=>({format:s.version,bytes:s.bytes,avgFrame:Math.round(s.bytes/frames),
+console.table(reports.map(s=>({format:s.version,rival:s.settled?'settled':'live',frames:s.frames,
+  bytes:s.bytes,avgFrame:Math.round(s.bytes/s.frames),
   stateBytesPerSecond:Math.round(s.bytes/seconds),ackBytes:s.ackBytes,
   motionAverage:s.motions?Math.round(s.motionBytes/s.motions):'-'})));
