@@ -15,7 +15,8 @@ import {isPrivate} from '@libp2p/utils';
 import {multiaddr} from '@multiformats/multiaddr';
 
 export {multiaddr};
-export function createPeer(receive,local=new Set()) {
+export async function createPeer(receive,local=new Set()) {
+  let node;
   const transports=[webSockets(),circuitRelayTransport()];
   const listen=receive?['/p2p-circuit','/p2p-circuit']:[];
   if (typeof WebTransport!=='undefined') transports.unshift(webTransport());
@@ -27,18 +28,33 @@ export function createPeer(receive,local=new Set()) {
   // Search-only players can read the DHT when the HTTP index is stale.
   // They neither reserve a circuit nor publish a provider record.
   services.dht=kadDHT({
-    clientMode:true,protocol:'/ipfs/kad/1.0.0',peerInfoMapper:removePrivateAddressesMapper,
-    kBucketSize:12,alpha:5,disjointPaths:2,initialQuerySelfInterval:1500,
+    clientMode:true,protocol:'/ipfs/kad/1.0.0',
+    // A single lookup can return hundreds of routing contacts. Stop
+    // probing additional contacts once there is a usable routing pool.
+    // Addresses returned by findProviders still go directly to the lobby.
+    peerInfoMapper(peer) {
+      if (node && node.getConnections().length>=24 && !node.getConnections(peer.id).length)
+        return {...peer,multiaddrs:[]};
+      return removePrivateAddressesMapper(peer);
+    },
+    kBucketSize:12,alpha:4,disjointPaths:2,initialQuerySelfInterval:1500,
+    routingTableUpdateQueueConcurrency:2,routingTableUpdateMaxQueueSize:16,pingNewContactConcurrency:2,
     networkDialTimeout:{minTimeout:1150,maxTimeout:3200},
     pingNewContactTimeout:{minTimeout:1050,maxTimeout:3100},onPeerConnectTimeout:3400
   });
-  return createLibp2p({addresses:{listen},transports,connectionEncrypters:[noise()],
+  node=await createLibp2p({addresses:{listen},transports,connectionEncrypters:[noise()],
     connectionGater:{denyDialMultiaddr(addr) {
       const str=addr.toString();
       if (local.has(str)) return false;
       return isPrivate(addr) || (/\/ws(?:\/|$)/.test(str) && !str.includes('/tls/ws'));
     }},
-    streamMuxers:[yamux()],services,connectionManager:{maxConnections:28,maxParallelDials:12,addressDialTimeout:3800}});
+    streamMuxers:[yamux()],services,
+    // Leave room for game streams and incoming challenges during DHT bursts.
+    connectionManager:{maxConnections:48,maxParallelDials:8,addressDialTimeout:3800},
+    // The game checks its own incoming traffic. A single missed background
+    // ping (or a simultaneous RTT measurement) must not tear down a match.
+    connectionMonitor:{pingInterval:20000,abortConnectionOnPingFailure:false}});
+  return node;
 }
 
 // Same public IPFS bootstrap identities as go-libp2p-kad-dht. Resolve the

@@ -8,6 +8,10 @@ const game='/stack-relay/game/2';
 const encoder=new TextEncoder();
 const clean=s=>Array.from(s.replace(/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/g,'').trim()).slice(0,24).join('');
 const timeout=ms=>({signal:AbortSignal.timeout(ms),runOnLimitedConnection:true});
+const usable=(conn,id,seconds=0)=>conn?.status==='open' && conn.remotePeer.toString()===id &&
+  (conn.limits?.seconds??Infinity)>=seconds;
+const relayId=addr=>addr?.toString().match(/\/p2p\/([^/]+)\/p2p-circuit/)?.[1];
+const nonce=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
 
 // Exponentially weighted delay and variation avoid ranking a jittery route
 // above a consistently responsive one on the strength of one lucky reply.
@@ -74,16 +78,20 @@ class Lines {
     if (this.ended || this.stream.writeBufferLength>32768) return false;
     try {this.stream.send(encoder.encode(data+'\n'));return true;} catch {return false;}
   }
-  ask(data,ms) {
+  ask(data,ms,sent,signal) {
     return new Promise((resolve,reject)=>{
-      const timer=setTimeout(()=>this.first?.(null),ms);
+      const stop=()=>this.first?.(null);
+      const timer=setTimeout(stop,ms);
+      signal?.addEventListener('abort',stop,{once:true});
       this.first=answer=>{
         this.first=null;
         clearTimeout(timer);
+        signal?.removeEventListener('abort',stop);
         if (answer===null) reject(new Error('No answer'));
         else resolve(answer);
       };
-      if (data!==null && !this.send(data)) this.first?.(null);
+      if (this.ended || signal?.aborted || (data!==null && !this.send(data))) stop();
+      else sent?.();
     });
   }
   close() {
@@ -136,7 +144,7 @@ export class Directory {
     this.name=clean(name);
     try {
       if (!globalThis.isSecureContext || !globalThis.crypto?.subtle) throw new Error('HTTPS required');
-      const {createPeer,multiaddr,advertise,findPeers}=await import('./vendor/transport.mjs');
+      const {createPeer,multiaddr,advertise,findPeers}=await import('./vendor/transport.mjs?v=20261219-2');
       if (this.closed) return;
       this.addr=multiaddr;
       this.advertise=advertise;
@@ -144,6 +152,11 @@ export class Directory {
       this.allowedLocal=new Set();
       this.node=await createPeer(receive,this.allowedLocal);
       if (this.closed) return this.node.stop();
+      this.node.addEventListener('connection:open',({detail:conn})=>{
+        const id=conn.remotePeer.toString();
+        if (this.probing.has(id) || this.outgoing===id ||
+            (this.receive && conn.direction==='inbound' && conn.limits)) this.protect(conn);
+      });
       this.emit({kind:'identity'});
       if (receive) await this.register();
       this.nextLookup=performance.now()+8000;
@@ -171,6 +184,7 @@ export class Directory {
   }
   async announce() {
     if (this.closed || !this.receive) return;
+    if (this.session || this.recovery) {this.deferListing=true;return;}
     const abort=new AbortController();
     this.advertising=abort;
     const stop=setTimeout(()=>abort.abort(),60000);
@@ -178,14 +192,28 @@ export class Directory {
     this.emit({kind:'advertise'});
     try {ok=await this.advertise(this.node,key,abort.signal);} catch { /* Retry after a route change. */ }
     clearTimeout(stop);
-    if (this.closed) return;
+    if (this.closed || this.advertising!==abort) return;
+    this.advertising=null;
     this.emit({kind:ok?'listed':'listenError'});
     this.republish=setTimeout(()=>this.announce(),ok?1800000:35000);
+  }
+  // DHT lookups can fill the connection pool. Keep both the opponent and
+  // its underlying relay above idle routing peers while a player decides.
+  protect(conn,playing=false) {
+    const tag=playing?{value:100,ttl:230000}:{value:80,ttl:45000};
+    const mark=peer=>this.node.peerStore.merge(peer,{tags:{'stack-battle':tag}}).catch(()=>{});
+    mark(conn.remotePeer);
+    const relay=relayId(conn.remoteAddr);
+    if (relay) {
+      const parent=this.node.getConnections().find(c=>c.remotePeer.toString()===relay);
+      if (parent) mark(parent.remotePeer);
+    }
   }
   query(pipe,conn,line) {
     if (line!=='query') return;
     if (this.busy) return pipe.send('busy');
     if (!this.receive) return pipe.send('unavailable');
+    this.protect(conn);
     const {wins,losses}=this.record;
     pipe.send('available '+wins+' '+losses+' '+this.name);
   }
@@ -195,7 +223,9 @@ export class Directory {
     const crossed=this.outgoing===id;
     if (crossed && this.node.peerId.toString()<id) return pipe.send('crossed');
     if (!this.receive || (this.busy&&!crossed) || this.session || (this.declined.get(id)??0)>Date.now()) return pipe.send('busy');
+    this.protect(conn);
     this.outgoing=null;
+    this.attempt?.abort();
     this.busy=true;
     this.fetch?.abort();
     this.lookup?.abort();
@@ -220,36 +250,56 @@ export class Directory {
       this.scan();
       return;
     }
-    const ticket=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
+    const ticket=nonce();
+    if (!pipe.send(ticket+' '+this.name)) {
+      this.busy=false;
+      this.emit({kind:'joinError',peer:id});
+      this.scan();
+      return;
+    }
     this.invite={id,name,ticket};
     this.ticketTimer=setTimeout(()=>{
       this.invite=null;
       this.busy=false;
-      this.emit({kind:'unavailable',peer:id});
+      this.emit({kind:'joinError',peer:id});
       this.scan();
     },12000);
-    pipe.send(ticket+' '+this.name);
   }
   reply(allow) {this.answer?.(allow?'accepted':'declined');}
   join(pipe,conn,line) {
-    const invite=this.invite;
-    if (!invite || this.session || conn.remotePeer.toString()!==invite.id || invite.ticket!==line) return;
-    clearTimeout(this.ticketTimer);
-    this.invite=null;
-    if (!pipe.send('accepted')) {
-      this.busy=false;
-      this.emit({kind:'unavailable',peer:invite.id});
-      this.scan();
+    if (line.startsWith('resume:')) {
+      if (this.role!=='guest' || !this.resumeKey || line!==this.resumeKey ||
+          conn.remotePeer.toString()!==this.connection?.remotePeer.toString()) return;
+      if (!pipe.send('resumed')) return;
+      this.play(pipe,conn,'guest',null,true);
       return;
     }
-    pipe.next=data=>{
-      if (this.session===pipe && data!=='ping') this.emit({kind:'state',data});
-    };
+    const invite=this.invite;
+    if (!invite || this.session || conn.remotePeer.toString()!==invite.id || invite.ticket!==line) return;
+    if (!pipe.send('accepted')) return;
+    clearTimeout(this.ticketTimer);
+    this.invite=null;
     this.play(pipe,conn,'guest',invite.name);
   }
-  play(pipe,conn,role,name) {
+  play(pipe,conn,role,name,resumed=false) {
+    if (this.advertising) {
+      this.advertising.abort();
+      this.advertising=null;
+      this.deferListing=true;
+    }
+    this.clearRecovery();
+    this.role=role;
+    this.protect(conn,true);
+    const old=this.session;
     this.session=pipe;
+    old?.close();
     this.connection=conn;
+    if (role==='guest') pipe.next=data=>{
+      if (this.session!==pipe || data==='ping') return;
+      if (data==='quit') {this.resumeKey=null;return;}
+      if (!this.resumeKey && /^resume:[0-9a-f]{32}$/.test(data)) {this.resumeKey=data;return;}
+      this.emit({kind:'state',data});
+    };
     this.lastRead=performance.now();
     this.quality=new Quality();
     this.rtt=null;
@@ -261,23 +311,56 @@ export class Directory {
       if (this.session===pipe && !this.closed) {
         this.session=null;
         clearInterval(this.monitor);
-        this.emit({kind:'disconnected'});
+        if (this.resumeKey) this.recover();
+        else this.emit({kind:'disconnected'});
       }
     };
-    this.emit({kind:role,peer:conn.remotePeer.toString(),name,confirmed:true,
+    this.emit({kind:resumed?'restored':role,peer:conn.remotePeer.toString(),name,confirmed:true,
       data:conn.limits?'relay':'direct',seconds:conn.limits?.seconds});
   }
-  async testLatency() {
-    const conn=this.connection;
+  // Only peers that agreed to format5 can switch streams mid-round. The
+  // recovery key is separate from the original one-use invitation ticket.
+  enableRecovery(remaining) {
+    if (this.role!=='host' || this.resumeKey || this.remaining) return;
+    const key='resume:'+nonce();
+    if (this.send(key)) {this.resumeKey=key;this.remaining=remaining;}
+  }
+  clearRecovery() {
+    clearTimeout(this.recoveryTimer);
+    this.recovery?.abort();
+    this.recovery=this.resumeKey=this.remaining=null;
+  }
+  async recover() {
+    const stop=new AbortController();
+    this.recovery=stop;
+    const fail=()=>{
+      if (this.recovery!==stop) return;
+      this.clearRecovery();
+      this.emit({kind:'disconnected'});
+    };
+    this.recoveryTimer=setTimeout(fail,7500);
+    this.emit({kind:'reconnecting'});
+    if (this.role!=='host') return;
+    const id=this.connection.remotePeer.toString();
+    const record=this.records.get(id);
+    if (!record || !this.remaining) return fail();
+    try {
+      const minimum=Math.ceil(this.remaining())+7;
+      const joined=await this.hostStream(id,record,this.resumeKey,stop.signal,minimum);
+      if (stop.signal.aborted) {joined.pipe.close();return;}
+      this.play(joined.pipe,joined.conn,'host',null,true);
+      for (const data of joined.pending) this.emit({kind:'command',data});
+    } catch {fail();}
+  }
+  async measure(conn,options) {
     // Measure the actual match transport (the same peer can have multiple
     // live relay circuits). Exclude stream negotiation from round-trip time.
-    const options=timeout(4500);
     let ping;
     try {
       ping=await conn.newStream('/ipfs/ping/1.0.0',options);
       const bytes=crypto.getRandomValues(new Uint8Array(32));
       const sent=performance.now();
-      const delay=await new Promise((resolve,reject)=>{
+      return await new Promise((resolve,reject)=>{
         let offset=0;
         ping.addEventListener('message',event=>{
           const chunk=event.data.subarray();
@@ -288,11 +371,16 @@ export class Directory {
         ping.addEventListener('close',reject,{once:true});
         ping.send(bytes);
       });
+    } finally {ping?.close(timeout(900)).catch(()=>{});}
+  }
+  async testLatency() {
+    const conn=this.connection;
+    try {
+      const delay=await this.measure(conn,timeout(4500));
       if (conn===this.connection) this.rtt=this.quality.update(delay).ms;
     } catch {
       if (conn===this.connection && this.quality.update(null).failures>1) this.rtt=null;
     }
-    finally {ping?.close(timeout(900)).catch(()=>{});}
   }
   routes({ID,Addrs}) {
     const result=[];
@@ -308,21 +396,28 @@ export class Directory {
     }
     return result;
   }
-  async connect(addresses) {
+  async connect(addresses,signal) {
+    const dial=(routes,ms)=>{
+      if (this.closed || (this.busy&&!signal) || !routes.length) throw new Error('No route');
+      signal?.throwIfAborted();
+      const limit=AbortSignal.timeout(ms);
+      return this.node.dial(routes,signal?
+        {force:true,priority:100,signal:AbortSignal.any([signal,limit])}:{signal:limit});
+    };
     // Circuit relay transports dial the first supplied address of the relay.
     // Prefer WebTransport or WSS before trying the slower WebRTC paths.
     const viaRtc=addresses.filter(a=>a.toString().includes('/webrtc/'));
     const fast=addresses.filter(a=>!a.toString().includes('/webrtc-direct/')&&!a.toString().includes('/webrtc/'));
     if (viaRtc.length && globalThis.RTCPeerConnection) {
-      try {return await this.node.dial(viaRtc,{signal:AbortSignal.timeout(5500)});}
+      try {return await dial(viaRtc,signal?3400:5500);}
       catch { /* Relay-only paths also work through restrictive NATs. */ }
     }
-    const rtc=addresses.filter(a=>a.toString().includes('/webrtc-direct/'));
+    const rtc=addresses.filter(a=>a.toString().includes('/webrtc-direct/')&&!a.toString().includes('/webrtc/'));
     if (fast.length) {
-      try {return await this.node.dial(fast,{signal:AbortSignal.timeout(8000)});}
-      catch (error) {if (!rtc.length || this.busy || this.closed) throw error;}
+      try {return await dial(fast,signal&&rtc.length?4000:8000);}
+      catch (error) {if (!rtc.length) throw error;}
     }
-    return this.node.dial(rtc,{signal:AbortSignal.timeout(5500)});
+    return dial(rtc,5500);
   }
   // HTTP directory results can lag behind a new advertisement, or be
   // unreachable in some regions. Query the same CID via authenticated DHT
@@ -405,8 +500,9 @@ export class Directory {
       const start=performance.now();
       answer=await pipe.ask('query',4000);
       const info=parsePeer(id,answer);
-      if (info && !this.busy && !this.closed) {
-        const quality=previous===conn?this.records.get(id).quality:new Quality();
+      if (info && usable(conn,id) && !this.busy && !this.closed) {
+        this.protect(conn);
+        const quality=previous===conn?this.records.get(id)?.quality??new Quality():new Quality();
         quality.update(performance.now()-start);
         info.rtt=quality.ms;
         info.rank=quality.rank;
@@ -423,9 +519,10 @@ export class Directory {
       this.emit({kind:'peer_left',peer:id});
     }
   }
-  async direct(id,record,localIP) {
+  async direct(id,record,localIP,signal) {
     let peer;
     try {peer=await this.node.peerStore.get(record.conn.remotePeer);} catch {return;}
+    if (this.closed || signal.aborted) return;
     const addresses=peer.addresses.map(a=>a.multiaddr.toString())
       .filter(s=>!s.includes('/p2p-circuit') && /^\/ip[46]\/[^/]+\/udp\/\d+\/(?:webrtc-direct|quic-v1\/webtransport)\/certhash\//.test(s));
     // Android may expose only a loopback address for its UDP listeners.
@@ -446,62 +543,95 @@ export class Directory {
     }
     if (!routes.length) return;
     try {
-      return await this.node.dial(routes.slice(0,4),{force:true,signal:AbortSignal.timeout(localIP?3300:1800)});
+      return await this.node.dial(routes.slice(0,4),{force:true,priority:100,
+        signal:AbortSignal.any([signal,AbortSignal.timeout(localIP?3300:1800)])});
     } catch {return;}
     finally {this.allowedLocal.clear();}
   }
-  async bestConnection(id,record,localIP) {
+  // Use the verified stream for the invitation immediately. A direct route
+  // or fresher relay may become available while the other player decides.
+  async prepareGame(id,record,localIP,signal) {
     const current=record.conn;
-    if (current.status==='open' && !current.limits) return current;
-    const connected=this.node.getConnections(current.remotePeer).find(conn=>conn.status==='open'&&!conn.limits);
-    if (connected) return connected;
-    const direct=await this.direct(id,record,localIP);
-    if (direct && !direct.limits && direct.status==='open') return direct;
-    // A relay can impose a two-minute cap. Start on a fresh circuit if the
-    // time remaining cannot cover the invitation and a complete 90 s round.
-    const enough=conn=>conn.status==='open' && (conn.limits?.seconds??Infinity)>=115;
-    if (enough(current) && record.rtt<115) return current;
-    const relays=new Map();
-    for (const addr of record.addresses) {
+    if (!current.limits) return;
+    const direct=await this.direct(id,record,localIP,signal);
+    if (signal.aborted) return;
+    if (usable(direct,id,98) && !direct.limits) return direct;
+    const renew=!usable(current,id,105);
+    if (!renew && record.rtt<115) return;
+    const relay=relayId(current.remoteAddr);
+    const routes=record.addresses.filter(addr=>{
       const path=addr.toString();
-      const relay=path.match(/\/p2p\/([^/]+)\/p2p-circuit\/p2p\//)?.[1];
-      if (relay && !path.includes('/webrtc-direct/')) relays.set(relay,addr);
+      return path.includes('/p2p-circuit/p2p/') && (renew || relayId(addr)!==relay);
+    });
+    if (!routes.length) return;
+    const conn=await this.connect(routes,signal);
+    if (!usable(conn,id,98) || signal.aborted) return;
+    if (renew) return conn;
+    const rtt=await this.measure(conn,{signal,runOnLimitedConnection:true});
+    if (rtt<record.rtt) return conn;
+  }
+  // Retry only before a frame was sent. Neither a challenge nor an accepted
+  // one-use ticket may be duplicated if a reply is lost.
+  async handshake(id,record,protocol,data,signal,onSend,minimum=25) {
+    const joining=protocol===game;
+    const budget=AbortSignal.any([signal,AbortSignal.timeout(joining?8000:10500)]);
+    const failed=this.recovery?this.connection:null;
+    const tried=new Set();
+    let dialed=false;
+    while (tried.size<3) {
+      budget.throwIfAborted();
+      // WebRTC can report an abandoned inbound connection as open for
+      // several seconds. Reserve one attempt for a fresh authenticated dial.
+      const live=tried.size>=2?[]:[record.conn,...this.node.getConnections(record.conn.remotePeer).slice().reverse()]
+        .filter(c=>c!==failed && usable(c,id,minimum) && !tried.has(c));
+      let conn=live.find(c=>!c.limits)??live[0];
+      if (!conn) {
+        if (dialed) break;
+        dialed=true;
+        conn=await this.connect(record.addresses,budget);
+        if (conn===failed || !usable(conn,id,minimum) || tried.has(conn)) break;
+      }
+      tried.add(conn);
+      this.protect(conn);
+      let pipe,sent=false;
+      try {
+        const wait=failed && !dialed ? Math.max(600,Math.min(1600,3*record.rtt+300)) : 3600;
+        const opening=AbortSignal.any([budget,AbortSignal.timeout(wait)]);
+        pipe=new Lines(await conn.newStream(protocol,{signal:opening,runOnLimitedConnection:true}));
+        opening.throwIfAborted();
+        if (!usable(conn,id,minimum-3)) throw new Error('Route closed');
+        const answer=await pipe.ask(data,joining?5000:22000,()=>{
+          sent=true;
+          record.conn=conn;
+          onSend(pipe);
+        },signal);
+        return {conn,pipe,answer};
+      } catch (error) {
+        pipe?.close();
+        if (sent || budget.aborted) throw error;
+      }
     }
-    const choices=[];
-    if (enough(current)) choices.push({conn:current,rtt:record.rtt});
-    // Test independent relays concurrently. Waiting for a distant relay
-    // must not delay a usable direct path or a fast response from a neighbor.
-    const alternatives=[...relays.values()].filter(addr=>
-      !enough(current)||addr.toString()!==current.remoteAddr.toString()).slice(0,2);
-    const cancel=new AbortController();
-    const budget=setTimeout(()=>cancel.abort(),choices.length?1900:5500);
-    try {
-      await Promise.all(alternatives.map(async addr=>{
-        if (this.closed || this.outgoing!==id) return;
-        let pipe;
-        try {
-          const conn=await this.node.dial(addr,{force:true,signal:cancel.signal});
-          if (!enough(conn) || cancel.signal.aborted) return;
-          pipe=new Lines(await conn.newStream(availability,{signal:cancel.signal,runOnLimitedConnection:true}));
-          cancel.signal.addEventListener('abort',()=>pipe.first?.(null),{once:true});
-          const start=performance.now();
-          if (parsePeer(id,await pipe.ask('query',1950))) {
-            const rtt=performance.now()-start;
-            choices.push({conn,rtt});
-            if (rtt<80) cancel.abort();
-          }
-        } catch { /* Another advertised relay may still be reachable. */ }
-        finally {pipe?.close();}
-      }));
-    } finally {clearTimeout(budget);}
-    if (choices.length) {
-      const best=choices.sort((a,b)=>a.rtt-b.rtt)[0];
-      record.rtt=Math.round(best.rtt);
-      return best.conn;
+    throw new Error('No usable connection');
+  }
+  async hostStream(id,record,token,signal,minimum) {
+    const pending=[];
+    let count=0,windowStart=performance.now();
+    const joined=await this.handshake(id,record,game,token,signal,pipe=>{
+      pipe.next=data=>{
+        if (data==='quit' && this.session===pipe) {this.resumeKey=null;return;}
+        if (data==='ping'||data.length>32||this.closed) return;
+        if (performance.now()-windowStart>=1000) {windowStart=performance.now();count=0;}
+        if (++count>45) return;
+        if (this.session===pipe) this.emit({kind:'command',data});
+        else if (!this.session && pending.length<10) pending.push(data);
+      };
+    },minimum);
+    const expected=token.startsWith('resume:')?'resumed':'accepted';
+    if (signal.aborted || joined.answer!==expected || joined.pipe.ended) {
+      joined.pipe.close();
+      throw new Error('Disconnected');
     }
-    if (current.status==='open' && (current.limits?.seconds??Infinity)>=100) return current;
-    if (current.status==='open') await current.close(timeout(1000)).catch(()=>{});
-    return this.connect(record.addresses);
+    return {...joined,pending};
   }
   async request(id,localIP) {
     if (this.busy || this.closed) return;
@@ -510,48 +640,54 @@ export class Directory {
     this.busy=true;
     this.fetch?.abort();
     this.lookup?.abort();
+    const attempt=new AbortController(),search=new AbortController();
+    const {signal}=attempt;
+    this.attempt=attempt;
     this.outgoing=id;
-    this.emit({kind:'requesting',peer:id});
-    let pipe,match;
+    this.emit({kind:'linking',peer:id});
+    let upgrade,grace,failure='routeError';
     try {
-      const conn=await this.bestConnection(id,record,localIP);
-      if (this.closed || this.outgoing!==id) return;
-      record.conn=conn;
-      pipe=new Lines(await conn.newStream(challenge,timeout(5000)));
-      const answer=await pipe.ask('challenge '+this.name,22000);
-      if (answer==='crossed' && this.outgoing===id) {
-        for (let i=0;i<25 && this.outgoing===id&&!this.closed;i++)
-          await new Promise(resolve=>setTimeout(resolve,200));
+      const invitation=await this.handshake(id,record,challenge,'challenge '+this.name,signal,()=>{
+        failure='replyError';
+        this.emit({kind:'requesting',peer:id});
+        const limit=AbortSignal.any([signal,search.signal,AbortSignal.timeout(localIP?4200:3500)]);
+        upgrade=this.prepareGame(id,record,localIP,limit).catch(()=>null);
+      });
+      invitation.pipe.close();
+      const {answer}=invitation;
+      if (answer==='crossed') {
+        for (let i=0;i<25 && !signal.aborted;i++) await new Promise(resolve=>setTimeout(resolve,200));
       }
-      if (this.closed || this.outgoing!==id) return;
-      if (answer==='declined'||answer==='expired') {
-        this.emit({kind:answer==='declined'?'rejected':'expired',peer:id});
+      if (signal.aborted) return;
+      if (['declined','expired','busy','unavailable'].includes(answer)) {
+        if (answer==='unavailable'||answer==='busy') this.records.delete(id);
+        this.emit({kind:answer==='declined'?'rejected':answer,peer:id});
         return;
       }
       const ticket=/^([a-f\d]{32})(?: (.*))?$/.exec(answer);
-      if (!ticket) throw new Error('Unavailable');
-      match=new Lines(await conn.newStream(game,timeout(6000)));
-      const pending=[];
-      let count=0,windowStart=performance.now();
-      match.next=data=>{
-        if (data==='ping'||data.length>32||this.closed) return;
-        if (performance.now()-windowStart>=1000) {windowStart=performance.now();count=0;}
-        if (++count>45) return;
-        if (this.session===match) this.emit({kind:'command',data});
-        else if (!this.session && pending.length<10) pending.push(data);
-      };
-      const reply=await match.ask(ticket[1],5000);
-      if (this.closed || reply!=='accepted' || match.ended) throw new Error('Disconnected');
+      if (!ticket) throw new Error('Invalid reply');
+      failure='joinError';
+      this.emit({kind:'connecting',peer:id});
+      // The ticket is bound to the authenticated opponent, not to a socket.
+      // Leave time within the 12 s ticket window for a replacement stream.
+      if (usable(record.conn,id,101)) grace=setTimeout(()=>search.abort(),localIP?1200:300);
+      const joinSignal=AbortSignal.any([signal,AbortSignal.timeout(10500)]);
+      const better=await upgrade;
+      if (signal.aborted) return;
+      if (usable(better,id,98)) record.conn=better;
+      const joined=await this.hostStream(id,record,ticket[1],joinSignal,98);
+      if (signal.aborted) {joined.pipe.close();return;}
       this.outgoing=null;
-      this.play(match,conn,'host',clean(ticket[2]||''));
-      for (const data of pending) this.emit({kind:'command',data});
+      this.play(joined.pipe,joined.conn,'host',clean(ticket[2]||''));
+      for (const data of joined.pending) this.emit({kind:'command',data});
     } catch {
-      if (!this.closed && this.outgoing===id) this.emit({kind:'unavailable',peer:id});
+      if (!signal.aborted) this.emit({kind:failure,peer:id});
     } finally {
-      pipe?.close();
+      clearTimeout(grace);
+      if (this.attempt===attempt) this.attempt=null;
+      attempt.abort();
       if (this.outgoing===id) {
         this.outgoing=null;
-        match?.close();
         this.busy=false;
         if (!this.closed) this.scan();
       }
@@ -563,16 +699,20 @@ export class Directory {
   lobby(record) {
     if (record) this.record=record;
     const match=this.session;
+    if (this.resumeKey) this.send('quit');
+    this.clearRecovery();
     clearInterval(this.monitor);
     this.session=null;
     this.connection=null;
     match?.close();
     this.busy=false;
     this.emit({kind:'lobby_ready'});
+    if (this.deferListing) {this.deferListing=false;this.announce();}
     this.scan();
   }
   close() {
     this.closed=true;
+    this.attempt?.abort();
     this.answer?.('declined');
     this.advertising?.abort();
     clearTimeout(this.republish);
@@ -582,6 +722,8 @@ export class Directory {
     this.lookup?.abort();
     clearInterval(this.monitor);
     const session=this.session;
+    if (this.resumeKey) this.send('quit');
+    this.clearRecovery();
     this.session=this.connection=null;
     // Let the final receipt or decline flush before closing the peer.
     Promise.resolve(session?.close())

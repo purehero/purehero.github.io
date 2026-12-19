@@ -1,6 +1,6 @@
-import {Match, SECONDS, actions, Prediction} from './game.mjs';
-import {Encoder, Decoder, terminal} from './wire.mjs';
-import {Directory} from './discovery.mjs';
+import {Match, SECONDS, actions, Prediction} from './game.mjs?v=20261219-2';
+import {Encoder, Decoder, terminal} from './wire.mjs?v=20261219-2';
+import {Directory} from './discovery.mjs?v=20261219-2';
 
 export class Online {
   constructor(notify,recordResult,now=()=>performance.now()) {
@@ -21,11 +21,14 @@ export class Online {
     switch(e.kind) {
       case 'host':case 'guest': {
         this.dead=false;
+        this.pausedAt=null;
+        this.path=e.data;
         this.role=e.kind;
         this.name=e.name||'Player '+e.peer.slice(-8);
         this.receipts=Boolean(e.confirmed);
         this.cap=(e.seconds??Infinity)<SECONDS+8 ? 90 : SECONDS;
         this.recorded=this.acknowledged=this.lastReceipt=0;
+        this.recoveryRound=0;
         this.replay=false;
         this.last=this.lastSent=this.now();
         if (this.role==='host') {
@@ -36,6 +39,7 @@ export class Online {
         } else {
           this.prediction=new Prediction();
           this.seq=0;
+          this.requestedSettled=false;
           this.decoder=new Decoder(cmd=>this.link.send(cmd));
           this.link.send('format2');
           this.link.send('format3');
@@ -47,13 +51,30 @@ export class Online {
       }
       case 'state':
         if (this.role==='guest' && !this.dead && this.decoder.receive(e.data,this.now())) {
-          this.prediction.reconcile(this.decoder.state,this.now());
+          // A format4 frame reference alone says nothing about support
+          // for fixed opponent boards or mid-match recovery.
+          if (this.decoder.supportsFormat5 && !this.requestedSettled) {
+            this.requestedSettled=this.link.send('format5');
+          }
+          this.prediction.reconcile(this.decoder.state,this.now(),this.link.rtt);
           if (!terminal(this.decoder.state.phase)) this.replay=false;
           this.checkResult(this.now());
         }
         break;
       case 'command':
         if (this.role==='host' && !this.dead) this.command(e.data);
+        break;
+      case 'reconnecting':
+        this.pausedAt=this.now();
+        break;
+      case 'restored':
+        this.last=this.lastSent=this.now();
+        this.pausedAt=null;
+        this.path=e.data;
+        if (this.role==='host') {
+          this.encoder.command('boards?');
+          this.publish(this.last,true);
+        } else this.prediction.pending=[];
         break;
       case 'disconnected': case 'error':
         if (this.role) {
@@ -74,6 +95,7 @@ export class Online {
     } else if (cmd==='clock180' && m.phase!=='play') {
       m.duration=this.duration=this.cap;
     } else if (this.encoder.command(cmd)) {
+      if (cmd==='format5') this.enableRecovery();
       if (cmd==='boards?') this.publish(this.now(),true);
     } else if (cmd==='ready' && m.displayPhase==='result' && this.confirmed) {
       m.ready=true;
@@ -95,10 +117,19 @@ export class Online {
     }
   }
   get seat() {return this.role==='guest'?1:0;}
+  enableRecovery() {
+    if (this.recoveryRound===this.match.round) return;
+    this.recoveryRound=this.match.round;
+    this.link.enableRecovery?.(()=>this.match.phase==='countdown'?this.match.duration+3:this.match.remaining);
+  }
   get confirmed() {return !this.receipts || this.seat===1 || this.acknowledged===this.match?.round;}
   get canReplay() {return !this.dead && this.confirmed && this.link.seconds>this.cap+5;}
-  view(now=this.now()) {
-    return this.role==='host'?this.match.view():this.prediction?.apply(this.decoder?.view(now),now);
+  view(now=this.now(),settledOnly=false) {
+    if (this.role==='host') return this.match.view(0,settledOnly);
+    now=this.pausedAt??now;
+    const state=this.prediction?.apply(this.decoder?.view(now),now);
+    if (!settledOnly || !state?.opponent.tile) return state;
+    return {...state,opponent:{...state.opponent,tile:0,piece:[],ghost:[],next:[]}};
   }
   checkResult(now) {
     const host=this.role==='host';
@@ -107,13 +138,14 @@ export class Online {
     if (this.recorded!==state.round) {
       this.recordResult(this.view(now),this.seat);
       this.recorded=state.round;
+      this.link.clearRecovery?.();
     }
     if (!host && this.receipts && now-this.lastReceipt>=500) {
       if (this.link.send('result:'+state.round)) this.lastReceipt=now;
     }
   }
   input(action) {
-    if (!this.role || this.dead) return false;
+    if (!this.role || this.dead || this.pausedAt!=null) return false;
     const now=this.now();
     if (this.role==='host') {
       const moved=this.match.act(0,action);
@@ -127,16 +159,29 @@ export class Online {
     const seq=++this.seq;
     const placed=s.placed+this.prediction.pending.filter(p=>p.action==='drop').length;
     const cmd=s.ref ? '!'+actions.indexOf(action)+':'+seq+':'+s.round+':'+placed : action;
-    if (!this.link.send(cmd)) return false;
+    const projected=this.prediction.enqueue(s,action,seq,now);
+    if (!projected && (action==='left'||action==='right'||action==='down')) return false;
+    if (!this.link.send(cmd)) {
+      if (projected) this.prediction.pending.pop();
+      return false;
+    }
     this.lastSent=now;
-    this.prediction.enqueue(s,action,seq,now);
     return true;
   }
   publish(now,force=false) {
     const m=this.match;
+    // The guest needs immediate responses for its own inputs. Changes to
+    // the host's falling piece alone never trigger a spectator update.
+    // Format4 requires both poses in every motion frame.
+    const settled=!this.encoder.web || this.encoder.settled===true;
     const key=[m.displayPhase,this.encoder.version===3?0:Math.ceil(m.remaining),
-      m.ready,m.round,this.encoder.version,this.encoder.web,this.encoder.ack];
-    for (const p of m.players) {
+      m.ready,m.round,this.encoder.version,this.encoder.web,settled,this.encoder.ack];
+    for (const [seat,p] of m.players.entries()) {
+      if (seat===0) {
+        key.push(p.placed,p.score,p.incoming.length);
+        if (!settled) key.push(p.effects[0]?.id);
+        continue;
+      }
       const e=p.effects[0];
       key.push(p.placed,p.x,p.y,p.r,p.active,p.sent,p.cancelled,p.incoming.length,
         e?.id,e?.fall && e.time<.32,e&&this.encoder.version===1?Math.floor(e.time*15):0);
@@ -146,13 +191,13 @@ export class Online {
     // Never let outdated snapshots pile up behind a congested transport.
     // Leaving previous unchanged retries the latest state on the next frame.
     if (this.link.congested && !terminal(m.displayPhase)) return;
-    if (this.link.send(this.encoder.encode(m.view(1),m.remaining,m.players[1].placed))) {
+    if (this.link.send(this.encoder.encode(m.view(1,settled),m.remaining,m.players[1].placed))) {
       this.previous=signature;
       this.lastSent=now;
     } else this.encoder.baseline=null;
   }
   update(now) {
-    if (!this.role||this.dead||this.closed) return;
+    if (!this.role||this.dead||this.closed||this.pausedAt!=null) return;
     if (this.link.lastRead && now-this.link.lastRead>12500) {
       this.event({kind:'disconnected'});
       this.link.lobby();
@@ -180,6 +225,7 @@ export class Online {
   newRound() {
     if (!this.canReplay) return;
     this.match=new Match(this.match.round+1,this.duration);
+    if (this.encoder.settled) this.enableRecovery();
     this.replay=false;
     this.last=this.now();
     this.publish(this.last,true);

@@ -172,3 +172,35 @@ test('pending moves survive old snapshots, retired inputs cannot change a later 
   client.apply(m.view(1),1800);
   assert.equal(client.pending.length,0);
 });
+
+test('late Android left/right/left echoes never replay the last two visible moves',()=>{
+  const m=new Match(1,180,45);m.tick(3);
+  const prediction=new Prediction();
+  const initial=snapshot(m.view(1));
+  prediction.reconcile(initial,0,520);
+  const moves=['left','right','left'];
+  moves.forEach((action,i)=>prediction.enqueue(initial,action,i+1,10+62*i));
+  const target=prediction.apply(initial,145).you.piece;
+  prediction.reconcile(initial,160,520);
+  assert.equal(prediction.pending.length,3);
+  moves.forEach((action,i)=>{
+    m.act(1,action);
+    const state=snapshot(m.view(1)),now=530+i*62;
+    prediction.reconcile(state,now,520);
+    assert.deepEqual(prediction.apply(state,now).you.piece,target);
+    assert.equal(prediction.pending.length,2-i);
+  });
+});
+test('a combined Android soft drop update retires all steps already applied',()=>{
+  const m=new Match(1,180,45);m.tick(3);
+  const prediction=new Prediction(),initial=snapshot(m.view(1));
+  prediction.reconcile(initial,0,520);
+  for (let i=1;i<=4;i++) {
+    prediction.enqueue(initial,'down',i,45*i);
+    m.act(1,'down');
+  }
+  const actual=m.view(1);
+  prediction.reconcile(actual,700,520);
+  assert.equal(prediction.pending.length,0);
+  assert.deepEqual(prediction.apply(actual,701).you.piece,actual.you.piece);
+});

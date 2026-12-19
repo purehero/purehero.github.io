@@ -97,3 +97,93 @@ test('unstable links rank behind consistently fast ones, failures carry a penalt
   smooth.update(null);assert.ok(smooth.rank>250);
   smooth.update(86);assert.ok(smooth.rank<100);
 });
+
+test('only locked rival blocks are shown, while input and scoring remain authoritative',()=>{
+  const {host,guest,advance,sent}=network(300,0);
+  assert.ok(host.encoder.settled);
+  const frames=sent[0].length;
+  assert.ok(host.input('left'));assert.ok(host.input('right'));
+  host.input('rotate');host.input('down');
+  advance(100);
+  assert.equal(sent[0].length,frames);
+  assert.deepEqual(guest.view().opponent.piece,[]);
+  assert.deepEqual(guest.view().opponent.ghost,[]);
+  assert.ok(host.input('drop'));
+  assert.equal(sent[0].length,frames+1);
+  advance(400);
+  assert.deepEqual(guest.view().opponent.board,host.match.players[0].board);
+  const x=guest.view().you.piece[0][0];
+  guest.input('right');
+  assert.equal(guest.view().you.piece[0][0],x+1);
+  advance(400);
+  assert.equal(host.view().opponent.piece[0][0],x+1);
+  assert.deepEqual(host.view(undefined,true).opponent.piece,[]);
+  assert.equal(guest.prediction.pending.length,0);
+  assert.equal(JSON.parse(sent[0].at(-1)).length,4);
+});
+
+test('a simultaneous attack and clear resolve before the next fixed board is sent',()=>{
+  const {host,guest,advance}=network(300,0);
+  const [a,b]=host.match.players;
+  for(const p of [a,b]){
+    p.active=0;p.r=0;p.x=3;p.y=0;
+    p.board[15]=[1,1,1,0,0,0,0,3,3,3];
+  }
+  host.publish(14000,true);advance(350);
+  guest.input('drop');host.input('drop');
+  advance(1350);
+  assert.equal(a.score,120);
+  assert.equal(b.score,120);
+  assert.equal(b.cancelled,1);
+  assert.equal(a.incoming.length,0);
+  assert.equal(b.incoming.length,0);
+  assert.deepEqual(guest.view().you.board,b.board);
+  assert.deepEqual(guest.view().opponent.board,a.board);
+  assert.deepEqual(guest.view().opponent.piece,[]);
+});
+
+test('a web host sends legacy guests their own motion immediately but no intermediate rival poses',()=>{
+  const frames=[];
+  let now=1000;
+  const host=new Online(()=>{},()=>{},()=>now);
+  host.link={send:s=>{frames.push(s);return true;},seconds:Infinity};
+  host.event({kind:'host',name:'Guest',confirmed:true});
+  host.command('format3');now+=3100;host.update(now);
+  const before=frames.length;
+  host.input('left');host.input('down');host.input('rotate');
+  assert.equal(frames.length,before);
+  host.input('drop');
+  assert.equal(frames.length,before+1);
+  host.command('left');
+  assert.equal(frames.length,before+2);
+  const snapshot=JSON.parse(frames.at(-1));
+  assert.equal(snapshot.type,'state3');
+  assert.equal(snapshot.data[6][1].length,8);
+  assert.deepEqual(snapshot.data[7].slice(1,4),['','',0]);
+});
+
+test('a route change freezes the clock and resends both boards before play continues',()=>{
+  const {host,guest,advance,sent}=network(150);
+  host.input('drop');advance(310);
+  const left=host.match.remaining,shown=guest.view().remaining;
+  for(const p of [host,guest]){
+    p.event({kind:'reconnecting'});
+    assert.equal(p.input('drop'),false);
+  }
+  const count=sent[0].length;
+  advance(1600);
+  assert.equal(host.match.remaining,left);
+  assert.equal(guest.view().remaining,shown);
+  assert.equal(sent[0].length,count);
+  for(const p of [guest,host]) p.event({kind:'restored',data:'relay'});
+  const packet=JSON.parse(sent[0].at(-1));
+  assert.equal(packet.data[6][0].length,108);
+  assert.equal(packet.data[7][0].length,108);
+  advance(300);
+  assert.ok(Math.abs(host.match.remaining-(left-.3))<.001);
+  assert.equal(host.match.round,1);
+  assert.equal(guest.path,'relay');
+  assert.deepEqual(guest.view().opponent.board,host.view().you.board);
+  assert.ok(guest.input('drop'));advance(300);
+  assert.deepEqual(guest.view().you.board,host.view().opponent.board);
+});

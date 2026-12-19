@@ -1,4 +1,4 @@
-import {shapes,W,H} from './game.mjs';
+import {shapes,W,H} from './game.mjs?v=20261219-2';
 
 // Top, lit face, shadow face and bevel colors.
 const palette=[
@@ -164,27 +164,48 @@ function gridBackground(size) {
 export function boardRenderer(canvas) {
   const ctx=canvas.getContext('2d');
   const s=canvas.width/W, background=gridBackground(s);
-  let previous='';
+  // A held direction changes the active piece and its shadow many times
+  // without changing any of the settled tiles underneath.
+  const stack=document.createElement('canvas');
+  stack.width=canvas.width;stack.height=canvas.height;
+  const layer=stack.getContext('2d');
+  let cached='',previous='';
   return view=>{
-    const key=JSON.stringify([view.board,view.piece,view.tile,view.clear?.progress]);
+    const e=view.clear;
+    const blocks=JSON.stringify(view.board);
+    const key=blocks+JSON.stringify([view.piece,view.ghost,view.tile,e?.id,e?.progress]);
     if (key===previous) return;
     previous=key;
-    ctx.drawImage(background,0,0);
-    const e=view.clear;
-    const time=e ? e.progress*(e.fall ? .784:.464) : 0;
-    const progress=e ? Math.max(0,(time-(e.fall ? .32:0))/.464) : 0;
-    const grid=e?.board??view.board;
+    if (!e && blocks!==cached) {
+      layer.drawImage(background,0,0);
+      for (let y=0;y<H;y++) for (let x=0;x<W;x++) {
+        const id=view.board[y][x];
+        if (id) tile(layer,x*s,y*s,s,id);
+      }
+      cached=blocks;
+    }
+    ctx.drawImage(e?background:stack,0,0);
+    if (e) drawClear(e);
+    if (view.tile) {
+      for (const [x,y] of view.ghost) tile(ctx,x*s,y*s,s,view.tile,true);
+      for (const [x,y] of view.piece) tile(ctx,x*s,y*s,s,view.tile);
+    }
+  };
+  function drawClear(e) {
+    const time=e.progress*(e.fall ? .784:.464);
+    const progress=Math.max(0,(time-(e.fall ? .32:0))/.464);
+    const grid=e.board;
     for (let y=0;y<H;y++) {
       for (let x=0;x<W;x++) {
         const id=grid[y][x];
         if (!id) continue;
-        const falling=e?.fall?.includes(y*W+x);
+        const falling=e.fall?.includes(y*W+x);
         let yPos=y;
-        if (e?.fall && time<.32) {
+        if (e.fall && time<.32) {
           if (falling) yPos-=1-Math.max(0,(time-.14)/.18)**2;
           yPos+=Math.max(0,1-time/.14);
         }
-        if (e && e.rows.includes(y)) {
+        if (e.rows.includes(y)) {
           const sweep=Math.max(0,progress*1.85-Math.abs(x-4.5)*.12);
           if (sweep>0) {
             if (sweep<.34) {
@@ -199,17 +220,13 @@ export function boardRenderer(canvas) {
             }
             continue;
           }
-        } else if (e && progress>.65) {
+        } else if (progress>.65) {
           yPos+=e.rows.filter(r=>r>y).length*((progress-.65)/.35)**2;
         }
         tile(ctx,x*s,yPos*s,s,id);
       }
     }
-    if (view.tile) {
-      for (const [x,y] of view.ghost) tile(ctx,x*s,y*s,s,view.tile,true);
-      for (const [x,y] of view.piece) tile(ctx,x*s,y*s,s,view.tile);
-    }
-  };
+  }
 }
 export function nextRenderer(canvas) {
   const ctx=canvas.getContext('2d');

@@ -1,10 +1,10 @@
-import {Run,Match,Computer} from './game.mjs';
+import {Run,Match,Computer} from './game.mjs?v=20261219-2';
 import {missions} from './missions.mjs';
-import {translate} from './i18n.mjs';
-import {hero,boardRenderer,nextRenderer} from './renderer.mjs';
-import {isLAN} from './discovery.mjs';
-import {Online} from './online.mjs';
-import {terminal} from './wire.mjs';
+import {translate} from './i18n.mjs?v=20261219-2';
+import {hero,boardRenderer,nextRenderer} from './renderer.mjs?v=20261219-2';
+import {isLAN} from './discovery.mjs?v=20261219-2';
+import {Online} from './online.mjs?v=20261219-2';
+import {terminal} from './wire.mjs?v=20261219-2';
 
 const $=id=>document.getElementById(id);
 const modal=$('modal'), content=$('content');
@@ -15,7 +15,7 @@ const format=n=>n.toLocaleString(lang);
 const pad2=n=>String(n).padStart(2,'0');
 const time=n=>pad2(Math.floor(Math.ceil(n)/60))+':'+pad2(Math.ceil(n)%60);
 const put=(id,text)=>{const el=$(id); if (el.textContent!==String(text)) el.textContent=text;};
-const show=(id,visible)=>{$(id).hidden=!visible;};
+const show=(id,visible)=>{const el=$(id),hidden=!visible;if (el.hidden!==hidden) el.hidden=hidden;};
 const svg=(id,icon)=>$(id).querySelector('use').setAttribute('href','#'+icon);
 const label=(el,value)=>{el.title=value;el.setAttribute('aria-label',value);};
 function read(key,fallback) {
@@ -310,7 +310,7 @@ function battleResult(s) {
 }
 function stateNow(now) {
   if (game.solo) return {phase:'play',you:game.solo.view(),combo:game.solo.combo,round:1};
-  return game.match?game.match.view():online.view(now);
+  return game.match?game.match.view():online.view(now,true);
 }
 function draw(dt,now) {
   if (!game || game.paused) return;
@@ -339,8 +339,9 @@ function draw(dt,now) {
   }
   if (game.net) {
     const rtt=online.link.rtt;
-    put('latency',t(game.path)+(rtt!=null?' · '+Math.max(1,rtt)+' ms':''));
-    $('latency').classList.toggle('slow',rtt>180);
+    const reconnecting=online.pausedAt!=null;
+    put('latency',reconnecting?t('reconnecting'):t(online.path)+(rtt!=null?' · '+Math.max(1,rtt)+' ms':''));
+    $('latency').classList.toggle('slow',reconnecting||rtt>180);
   }
   const mine=s.you, solo=game.solo;
   const remaining=Math.ceil(s.remaining);
@@ -397,7 +398,9 @@ function press(id,action) {
   if (modal.open || !game || game.finished) return;
   act(action);highlight(action,true);
   const repeat=['left','right','down'].includes(action);
-  held.set(id,{action,at:repeat?performance.now()+(action==='down'?95:175):Infinity});
+  const down=action==='down';
+  const delay=game.net?(down?80:125):(down?95:175);
+  held.set(id,{action,at:repeat?performance.now()+delay:Infinity,interval:game.net?(down?45:50):(down?48:70)});
 }
 function release(id) {
   const h=held.get(id);
@@ -437,7 +440,7 @@ board.onpointerdown=e=>{
 board.onpointermove=e=>{
   if (touch?.id!==e.pointerId) return;
   const unit=board.clientWidth/10, dx=e.clientX-touch.x,dy=e.clientY-touch.y;
-  if (Math.abs(dx)>unit*.8) {
+  if (Math.abs(dx)>unit*(game.net ? .6 : .8)) {
     const dir=Math.sign(dx),steps=Math.min(10,Math.round(Math.abs(dx)/unit));
     for (let i=0;i<steps;i++) act(dir<0?'left':'right');
     touch.x+=steps*dir*unit;touch.moved=true;
@@ -471,7 +474,10 @@ function animate(now) {
     const dt=Math.max(0,Math.min(.25,(now-game.last)/1000));
     game.last=now;
     for (const h of held.values()) if (now>=h.at) {
-      act(h.action);h.at=now+(h.action==='down'?48:70);
+      // Keep repeat timing independent of the display refresh rate. Never
+      // replay a backlog of missed key repeats after a stalled frame.
+      act(h.action);
+      h.at=game.net?Math.max(h.at+h.interval,now+h.interval/2):now+h.interval;
     }
     draw(dt,now);
   }
@@ -537,7 +543,8 @@ function updateLobby() {
   const {peers,pending,status,listing}=lobby;
   const visible=peers.size && ['searching','empty','offline'].includes(status)?'found':status;
   put('lobbyStatus',t(visible,{n:peers.size,name:lobby.target}));
-  $('lobbyStatus').classList.toggle('error',['error','unavailable','offline','expired','rejected'].includes(status));
+  $('lobbyStatus').classList.toggle('error',['error','unavailable','offline','expired','rejected',
+    'busy','routeError','replyError','joinError'].includes(status));
   put('listing',listing?t(listing):'');
   show('listing',Boolean(listing));
   put('editLobby',t(status==='error'?'retry':'back'));
@@ -580,8 +587,8 @@ function onNetwork(event) {
     case 'searching':case 'scanned':case 'offline':
       if (!lobby.pending && performance.now()>=(lobby.statusUntil??0)) lobby.status=kind==='scanned'?'empty':kind;
       break;
-    case 'requesting':
-      lobby.pending=true;lobby.status='requesting';lobby.target=lobby.peers.get(peer)?.name||'Player';
+    case 'linking':case 'requesting':case 'connecting':
+      lobby.pending=true;lobby.status=kind;lobby.target=lobby.peers.get(peer)?.name||'Player';
       break;
     case 'invite': {
       lobby.pending=true;
@@ -597,17 +604,18 @@ function onNetwork(event) {
       tone(460,.3,850);
       return;
     }
+    case 'busy':case 'routeError':case 'replyError':case 'joinError':
     case 'rejected':case 'declined':case 'expired':case 'unavailable':case 'error':
       lobby.pending=false;
       if (kind==='error') {lobby.peers.clear();lobby.listing='';}
-      if (kind==='unavailable') lobby.peers.delete(peer);
+      if (kind==='unavailable'||kind==='busy') lobby.peers.delete(peer);
       lobby.status=kind==='declined'?'searching':kind;
       lobby.statusUntil=performance.now()+4500;
       if (popup==='invite') lobbyView();
       break;
     case 'host':case 'guest':
       lobby.pending=false;
-      startGame({net:true,title:t('online'),path:event.data,rival:online.name});
+      startGame({net:true,title:t('online'),rival:online.name});
       return;
     case 'disconnected':
       if (game?.net) battleResult(online.view());
