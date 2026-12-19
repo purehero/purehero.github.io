@@ -1,0 +1,23 @@
+{
+  "name": "stackbattle-browser-transport",
+  "private": true,
+  "scripts": {
+    "build": "node bundle.mjs"
+  },
+  "devDependencies": {
+    "@libp2p/circuit-relay-v2": "4.2.20",
+    "@libp2p/identify": "4.1.21",
+    "@libp2p/kad-dht": "16.4.14",
+    "@libp2p/noise": "17.0.13",
+    "@libp2p/ping": "3.1.20",
+    "@libp2p/utils": "7.4.7",
+    "@libp2p/webrtc": "8.0.2",
+    "@libp2p/websockets": "10.1.29",
+    "@libp2p/webtransport": "6.0.50",
+    "@libp2p/yamux": "8.0.13",
+    "@multiformats/multiaddr": "13.0.3",
+    "esbuild": "0.28.2",
+    "libp2p": "3.5.6",
+    "multiformats": "14.0.8"
+  }
+}

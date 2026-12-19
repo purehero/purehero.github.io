@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Purehero — 웹 게임, 크리에이티브 도구와 기술 블로그</title>
+  <meta name="description" content="스택 배틀과 와룡전기를 플레이하고, 픽툴로 사진을 편집하세요. API와 Android 개발 도구, AI 활용 가이드와 기술 블로그도 함께 만나보세요.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Purehero — Play. Create. Explore.">
+  <meta property="og:description" content="브라우저에서 게임과 웹 도구를 바로 열고 AI와 개발 이야기를 읽어 보세요.">
+  <meta property="og:image" content="https://purehero.github.io/site/home/purehero.webp">
+  <link rel="icon" href="./site/home/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="./site/home/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    try {
+      const theme = localStorage.getItem('purehero.theme')
+      if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="./site/home/home.css">
+  <script defer src="./site/home/home.js"></script>
+</head>
+<body id="top">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4.1" ry="9.4"/><path d="M3 12h18"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="go" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path d="m12 2 2.26 6.08a2.8 2.8 0 0 0 1.66 1.66L22 12l-6.08 2.26a2.8 2.8 0 0 0-1.66 1.66L12 22l-2.26-6.08a2.8 2.8 0 0 0-1.66-1.66L2 12l6.08-2.26a2.8 2.8 0 0 0 1.66-1.66L12 2Z"/></symbol>
+    <symbol id="bookmark" viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v15.2a.7.7 0 0 1-1.1.58L12 16.7l-5.9 4.08a.7.7 0 0 1-1.1-.58V5a2 2 0 0 1 2-2Z"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.9 14.3a9.2 9.2 0 1 1-11-11.2A8.2 8.2 0 0 0 21 14.3Z"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+    <symbol id="glass" viewBox="0 0 24 24"><circle cx="10.4" cy="10.4" r="7.65"/><path d="m16 16 5.2 5.2"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="gamepad" viewBox="0 0 24 24"><path d="M8 5h8c3.4 0 4.2 2.5 5.2 7.2.9 4.5.7 6.7-1.6 6.7-1.4 0-2.2-.7-4.1-3H8.4c-1.9 2.3-2.7 3-4.1 3-2.2 0-2.5-2.3-1.5-6.7C3.8 7.5 4.6 5 8 5Z"/><path d="M6 10.5h4m-2-2v4m6.5-1.3h.1m2.3-1.8h.1"/></symbol>
+    <symbol id="tool" viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="13" rx="3"/><path d="M9 6.5V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v1.5M3 12h18M8 11v2m8-2v2"/></symbol>
+    <symbol id="notes" viewBox="0 0 24 24"><path d="M5 18V5a2 2 0 0 1 2-2h12v18H7a2 2 0 0 1 0-4h12M9 7h6m-6 4h4"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-4-13-4 16"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+  </svg>
+
+  <a href="#projects" class="skip" data-en="Skip to projects">프로젝트 바로가기</a>
+  <header class="wrap site-header">
+    <a class="brand" href="#top" aria-label="Purehero"><img src="./site/home/mark.svg" width="43" height="40" alt="">purehero</a>
+    <nav id="main-nav" aria-label="주요 메뉴" data-label="navigation">
+      <a href="#top" aria-current="page" data-en="Home">홈</a>
+      <a href="#projects" data-en="Games" data-jump="games">게임</a>
+      <a href="#projects" data-en="Tools" data-jump="tools">웹 도구</a>
+      <a href="./blog/"><span data-en="Blog">블로그</span><svg aria-hidden="true"><use href="#go"/></svg></a>
+    </nav>
+    <div class="preferences js-only">
+      <label class="language">
+        <svg aria-hidden="true"><use href="#globe"/></svg>
+        <span id="language-name">한국어</span>
+        <svg aria-hidden="true"><use href="#chevron"/></svg>
+        <select id="language" aria-label="표시 언어" data-label="language">
+          <option value="auto" data-en="Browser default">브라우저 설정</option>
+          <option value="ko" lang="ko">한국어</option>
+          <option value="en" lang="en">English</option>
+        </select>
+      </label>
+      <span class="divider"></span>
+      <button type="button" id="theme" class="icon-button" aria-label="다크 모드"><svg aria-hidden="true"><use href="#moon"/></svg></button>
+      <button type="button" id="toggle-menu" class="icon-button" aria-label="메뉴" data-label="menu" aria-controls="main-nav" aria-expanded="false"><svg aria-hidden="true"><use href="#menu"/></svg></button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="sky" aria-hidden="true">
+        <i></i><i></i><i></i>
+        <img src="./site/home/purehero.webp" fetchpriority="high" alt="" width="1536" height="1024">
+      </div>
+      <div class="intro">
+        <h1 lang="en" id="hero-title">Play. Create.<br><em>Explore.<svg viewBox="0 0 49 43" aria-hidden="true"><path d="m6 23 5-16m7 22L36 9M26 38l17-4"/></svg></em></h1>
+        <p data-en="Browser games, creative tools, and notes on AI and code.">브라우저에서 즐기는 게임과 웹 도구, AI와 개발 이야기.</p>
+        <div class="search js-only" role="search">
+          <svg aria-hidden="true" class="lens"><use href="#glass"/></svg>
+          <input type="text" inputmode="search" enterkeyhint="go" id="query" role="combobox" aria-expanded="false" aria-controls="suggestions" aria-autocomplete="list" aria-label="게임, 도구, 블로그 검색" autocomplete="off" maxlength="80" spellcheck="false" data-label="search" placeholder="게임, 도구, 블로그 검색">
+          <kbd aria-hidden="true" id="shortcut">Ctrl K</kbd>
+          <button type="button" class="icon-button" hidden id="reset-search" aria-label="검색어 지우기" data-label="clear"><svg aria-hidden="true"><use href="#x"/></svg></button>
+          <div class="results" hidden>
+            <p id="result-title" role="status"></p>
+            <div id="suggestions" role="listbox" aria-labelledby="result-title"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="projects" aria-labelledby="projects-title">
+      <div class="section-heading">
+        <h2 id="projects-title" data-en="Projects">프로젝트</h2>
+        <div class="filters js-only" role="group" aria-label="프로젝트 분류" data-label="filters">
+          <button data-filter="all" aria-pressed="true"><span data-en="All">전체</span></button>
+          <button data-filter="games" aria-pressed="false"><svg aria-hidden="true"><use href="#gamepad"/></svg><span data-en="Games">게임</span></button>
+          <button data-filter="tools" aria-pressed="false"><svg aria-hidden="true"><use href="#tool"/></svg><span data-en="Tools">웹 도구</span></button>
+          <button data-filter="guides" aria-pressed="false"><svg aria-hidden="true"><use href="#star"/></svg><span data-en="Guides">가이드</span></button>
+          <button data-filter="saved" aria-pressed="false"><svg aria-hidden="true"><use href="#bookmark"/></svg><span data-en="Saved">저장함</span><small hidden></small></button>
+        </div>
+      </div>
+      <div class="project-grid">
+        <article data-id="stack" data-category="games" data-tags="스택 배틀 stack battle 블록 퍼즐 대전 online puzzle blocks android 온라인">
+          <a href="./apps/stack-battle/">
+            <div class="cover"><i class="art"></i></div>
+            <h3>StackBattle<svg aria-hidden="true"><use href="#go"/></svg></h3>
+            <p data-en="Clear lines solo or battle players online.">혼자서도, 온라인으로도 즐기는 블록 대전</p>
+          </a>
+        </article>
+        <article data-id="pic" data-category="tools" data-tags="픽툴 pictool 이미지 사진 편집 image photo editor">
+          <a href="./site/">
+            <div class="cover"><i class="art"></i></div>
+            <h3><span data-en="PicTool">픽툴</span><svg aria-hidden="true"><use href="#go"/></svg></h3>
+            <p data-en="Compress, crop, resize, and convert images.">이미지 압축부터 크기 조절, 포맷 변환까지</p>
+          </a>
+        </article>
+        <article data-id="api" data-category="tools" data-tags="api tester REST HTTP GET POST 클라이언트 테스트 developer 개발">
+          <a href="./apps/api_tester.html">
+            <div class="cover"><i class="art"></i></div>
+            <h3>API Tester<svg aria-hidden="true"><use href="#go"/></svg></h3>
+            <p data-en="Send HTTP requests and inspect responses.">브라우저에서 REST API 요청과 응답 확인</p>
+          </a>
+        </article>
+        <article data-id="grz" data-category="games" data-tags="와룡전기 grz 전략 삼국지 고전 유비 strategy retro three kingdoms waryong">
+          <a href="./apps/grz/">
+            <div class="cover"><i class="art"></i></div>
+            <h3><span data-en="Waryong Jeongi">와룡전기</span><svg aria-hidden="true"><use href="#go"/></svg></h3>
+            <p data-en="Lead a Three Kingdoms campaign in Korean.">도시를 키우고 장수를 지휘하는 삼국지 전략 게임</p>
+          </a>
+        </article>
+        <article data-id="dex" data-category="tools" data-tags="dex inspector android apk aab 안드로이드 패키지 분석 developer 개발">
+          <a href="./apps/dex_inspector.html">
+            <div class="cover"><i class="art"></i></div>
+            <h3>DEX Inspector<svg aria-hidden="true"><use href="#go"/></svg></h3>
+            <p data-en="Explore Android packages and DEX files.">APK, AAB, DEX 파일의 내부 구조 분석</p>
+          </a>
+        </article>
+        <article data-id="ai" data-category="guides" data-tags="AI 활용법 인공지능 썸네일 스티커 상품 사진 프롬프트 prompts ChatGPT Gemini thumbnails stickers guide">
+          <a href="./site/#ai">
+            <div class="cover"><i class="art"></i></div>
+            <h3><span data-en="AI Image Guide">AI 이미지 가이드</span><svg aria-hidden="true"><use href="#go"/></svg></h3>
+            <p data-en="Make product shots, stickers, and thumbnails.">상품 사진, 스티커, 썸네일을 만드는 프롬프트</p>
+          </a>
+        </article>
+      </div>
+      <div id="no-saves" hidden>
+        <svg aria-hidden="true"><use href="#bookmark"/></svg>
+        <h3 data-en="No saved projects yet">아직 저장한 프로젝트가 없어요</h3>
+        <p data-en="Use a bookmark to keep a project here on this browser.">프로젝트의 북마크를 누르면 이 브라우저에 저장됩니다.</p>
+        <button type="button" data-en="Browse all projects">모든 프로젝트 보기</button>
+      </div>
+      <p class="sr" role="status" id="project-status"></p>
+    </section>
+    <section id="blog" aria-labelledby="blog-title">
+      <div class="section-heading">
+        <h2 id="blog-title" data-en="From the blog">블로그 추천 글</h2>
+        <a class="view-all" href="./blog/"><span data-en="Read the blog">블로그 전체 보기</span><svg aria-hidden="true"><use href="#right"/></svg></a>
+      </div>
+      <div class="posts">
+        <a href="./blog/p/ai-agent-tool-use-loop.html" data-post="ai-agent-tool-use-loop">
+          <i><svg aria-hidden="true"><use href="#code"/></svg></i>
+          <div><small>AI · Python</small><h3 data-en="Building an AI agent with tool calling and MCP">AI 에이전트 만들기 — 툴 콜링과 MCP</h3></div>
+          <time datetime="2026-07-10">2026.07.10</time><svg aria-hidden="true"><use href="#go"/></svg>
+        </a>
+        <a href="./blog/p/new-ai-models-2026-performance.html" data-post="new-ai-models-2026-performance">
+          <i><svg aria-hidden="true"><use href="#star"/></svg></i>
+          <div><small>AI · LLM</small><h3 data-en="How to read AI model benchmarks">새 AI 모델의 성능 지표를 읽는 법</h3></div>
+          <time datetime="2026-07-10">2026.07.10</time><svg aria-hidden="true"><use href="#go"/></svg>
+        </a>
+        <a href="./blog/p/static-blog-howto.html" data-post="static-blog-howto">
+          <i><svg aria-hidden="true"><use href="#notes"/></svg></i>
+          <div><small>Web · Markdown</small><h3 data-en="Publishing a static blog with Markdown">정적 블로그로 전환하기 — 빌드로 글 발행하기</h3></div>
+          <time datetime="2026-07-08">2026.07.08</time><svg aria-hidden="true"><use href="#go"/></svg>
+        </a>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="#top" aria-label="Purehero"><img src="./site/home/mark.svg" loading="lazy" width="29" height="27" alt="">purehero</a>
+    <span>© 2026 Purehero</span>
+    <div class="directory">
+      <a href="./apps/" data-en="Apps">앱 모음</a>
+      <a href="./site/" data-en="PicTool">픽툴</a>
+      <a href="./blog/" data-en="Tech blog">기술 블로그</a>
+    </div>
+    <a class="back-top" href="#top"><span data-en="Back to top">맨 위로</span><svg aria-hidden="true"><use href="#right"/></svg></a>
+  </footer>
+</body>
+</html>

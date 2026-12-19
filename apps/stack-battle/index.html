@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0a1021">
+  <meta name="description" content="스택 배틀에서 무한 모드와 미션 30개를 즐기고 컴퓨터 또는 Android 앱 플레이어와 대전하세요. Play Stack Battle solo, against the computer or online with Android players.">
+  <title>StackBattle · 스택 배틀</title>
+  <link rel="icon" href="./assets/icon.png">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="brand" viewBox="0 0 36 34">
+      <path fill="#d0ff70" d="M1 12h10v10H1zm12 0h10v10H13zm0-12h10v10H13zM1 24h10v10H1z"/>
+      <path fill="#7de6fe" d="M13 24h10v10H13zm12 0h10v10H25zm0-12h10v10H25z"/>
+    </symbol>
+    <symbol id="trophy" viewBox="0 0 24 24"><path d="M6 4h12v5c0 4-3 7-6 7s-6-3-6-7zM6 6H2c0 5 2 6 5 6m11-6h4c0 5-2 6-5 6M12 16v5m-4 0h8"/></symbol>
+    <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+    <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.8 2.8 0 1 1 4.5 2.1C12.2 12.4 12 12.4 12 14m0 3v.05"/></symbol>
+    <symbol id="solo" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4.2"/><path d="M4 21v-2a6 6 0 0 1 6-5h4a6 6 0 0 1 6 5v2z"/></symbol>
+    <symbol id="cpu" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 7V3m-1 0h2M1.5 12v4m21-4v4M9 12v2m6-2v2m-5 3h4"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12h20M4 6.5Q12 10 20 6.5M4 17.5Q12 14 20 17.5"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="exit" viewBox="0 0 24 24"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5H7m12 0v12"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+    <symbol id="turn" viewBox="0 0 24 24"><path d="M20 4v6h-6m6 0a8 8 0 1 0 0 5"/></symbol>
+    <symbol id="drop" viewBox="0 0 24 24"><path d="M12 2v14M5 9l7 7 7-7M4 21h16"/></symbol>
+    <symbol id="android" viewBox="0 0 24 24"><path d="M2 17a10 10 0 0 1 20 0zM7 8.4 4.5 4.5m12.5 4 2.5-4M8 13h.1m7.8 0h.1"/></symbol>
+  </svg>
+  <div class="stars" aria-hidden="true"></div>
+  <div class="shell">
+    <header>
+      <button class="wordmark" id="homeButton"><svg aria-hidden="true"><use href="#brand"/></svg><span>Stack<b>Battle</b></span></button>
+      <nav>
+        <button class="tool" id="recordsButton" data-label="records"><svg><use href="#trophy"/></svg><span data-text="records"></span></button>
+        <button class="tool" id="helpButton" data-label="help"><svg><use href="#help"/></svg><span data-text="help"></span></button>
+        <button class="tool" id="soundButton" data-label="sound"><svg><use href="#speaker"/></svg></button>
+        <button class="tool" id="langButton" data-label="lang">EN</button>
+      </nav>
+    </header>
+    <main id="home">
+      <section class="hero">
+        <div class="headline">
+          <h1><img src="./assets/logo.svg" alt="Stack Battle"></h1>
+          <p data-text="slogan"></p>
+        </div>
+        <canvas id="art" width="1100" height="840" aria-hidden="true"></canvas>
+      </section>
+      <section class="modes" data-label="chooseMode">
+        <button id="soloButton" class="mode lime">
+          <i><svg><use href="#solo"/></svg></i>
+          <span><strong data-text="solo"></strong><small data-text="soloInfo"></small></span>
+          <svg class="go"><use href="#arrow"/></svg>
+        </button>
+        <button id="cpuButton" class="mode gold">
+          <i><svg><use href="#cpu"/></svg></i>
+          <span><strong data-text="cpu"></strong><small data-text="cpuInfo"></small></span>
+          <svg class="go"><use href="#arrow"/></svg>
+        </button>
+        <button id="onlineButton" class="mode blue">
+          <i><svg><use href="#globe"/></svg></i>
+          <span><strong data-text="online"></strong><small data-text="onlineInfo"></small></span>
+          <svg class="go"><use href="#arrow"/></svg>
+        </button>
+      </section>
+      <div class="android-cta" id="androidCTA">
+        <img src="./assets/icon.png" width="46" height="46" alt="">
+        <span data-text="android"></span>
+        <a href="https://play.google.com/store/apps/details?id=com.purehero.stackrelay" target="_blank" rel="noopener noreferrer">
+          <span data-text="install"></span><svg><use href="#external"/></svg>
+        </a>
+      </div>
+    </main>
+    <main id="play" hidden>
+      <div class="matchbar">
+        <div class="mode-id"><span id="modeTitle"></span><small id="latency" hidden></small></div>
+        <strong id="timer"></strong>
+        <button id="pauseButton" class="tool" data-label="pause"><svg><use href="#pause"/></svg><span></span></button>
+      </div>
+      <div class="arena">
+        <aside class="stats">
+          <div class="panel scorebox"><small data-text="score"></small><b id="score"></b>
+            <div id="linesRow"><span data-text="lines"></span><strong id="lines"></strong></div>
+            <div id="extraRow"><span id="extraTitle"></span><strong id="extra"></strong></div>
+          </div>
+          <div class="panel nextbox"><small data-text="next"></small>
+            <canvas id="next" width="368" height="148"></canvas>
+          </div>
+        </aside>
+        <div class="boardwrap">
+          <canvas id="board" width="720" height="1152" data-label="board"></canvas>
+          <div id="countdown" hidden></div>
+          <span id="notice" hidden></span>
+        </div>
+        <aside class="side">
+          <div id="rivalBox" class="panel"><small id="rival"></small><b id="rivalScore"></b>
+            <canvas id="opponent" width="360" height="576" data-label="rivalBoard"></canvas>
+          </div>
+          <div id="objective" class="panel"><small id="goalLabel"></small>
+            <strong id="goalValue"></strong><p id="goalTip"></p>
+          </div>
+          <div class="panel shortcut" id="keys"></div>
+        </aside>
+      </div>
+      <div id="pad">
+        <button data-action="left"><svg style="transform:rotate(180deg)"><use href="#arrow"/></svg></button>
+        <button data-action="right"><svg><use href="#arrow"/></svg></button>
+        <button data-action="down"><svg style="transform:rotate(90deg)"><use href="#arrow"/></svg></button>
+        <button data-action="rotate_counterclockwise"><svg style="transform:scaleX(-1)"><use href="#turn"/></svg></button>
+        <button data-action="rotate"><svg><use href="#turn"/></svg></button>
+        <button data-action="drop"><svg><use href="#drop"/></svg><span data-text="drop"></span></button>
+      </div>
+    </main>
+  </div>
+  <dialog id="modal" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle"></h2>
+      <button class="tool" id="closeButton" data-label="close"><svg><use href="#close"/></svg></button>
+    </div>
+    <div id="content"></div>
+  </dialog>
+  <noscript>게임을 실행하려면 JavaScript를 켜세요. Please enable JavaScript to play.</noscript>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 320 240">
+  <defs>
+    <linearGradient id="porcelain" x2="1" y2=".3">
+      <stop stop-color="#ffed9a"/><stop offset=".55" stop-color="#ffc561"/><stop offset="1" stop-color="#f69435"/>
+    </linearGradient>
+    <linearGradient id="fruit" x2=".3" y2="1">
+      <stop stop-color="#ffbe38"/><stop offset="1" stop-color="#fa701e"/>
+    </linearGradient>
+    <linearGradient id="dusk" x2="0" y2="1">
+      <stop stop-color="#593bb7"/><stop offset=".58" stop-color="#f6899f"/><stop offset="1" stop-color="#ffdf9b"/>
+    </linearGradient>
+    <clipPath id="frame"><rect x="16" y="39" width="288" height="162" rx="12"/></clipPath>
+    <path id="orange" d="M166 55q-6-24 37-31 34-5 45 5-18 37-58 37 29 10 39 31c35 76-19 111-74 111-70 0-104-58-73-113q20-36 66-38l-5-19 13-4 6 23z"/>
+  </defs>
+  <symbol id="product" viewBox="0 0 320 240">
+    <ellipse fill="#8863d9" opacity=".2" cx="178" cy="192" rx="115" ry="14"/>
+    <path d="M198 78q62-17 56 28-4 39-57 40" fill="none" stroke="#ee9139" stroke-width="19"/>
+    <path d="M210 74q40-11 44 24" fill="none" stroke="#ffce6e" stroke-width="12" stroke-linecap="round"/>
+    <path fill="url(#porcelain)" d="M71 62h145l-9 93q-4 42-62 42t-66-42z"/>
+    <ellipse fill="#fff1b3" cx="143.5" cy="62" rx="72.5" ry="17"/>
+    <ellipse fill="#e18b3b" cx="143.5" cy="61" rx="65.5" ry="11"/>
+    <ellipse fill="#955331" cx="143.5" cy="65" rx="60" ry="7"/>
+    <path d="M88 89l5 48" stroke-linecap="round" stroke="#fffbe4" opacity=".68" stroke-width="7"/>
+    <g transform="translate(143 132)" fill="#fffdf6">
+      <ellipse cy="-14" rx="10" ry="15"/><ellipse cy="14" rx="10" ry="15"/>
+      <ellipse cy="-14" rx="10" ry="15" transform="rotate(60)"/><ellipse cy="14" rx="10" ry="15" transform="rotate(60)"/>
+      <ellipse cy="-14" rx="10" ry="15" transform="rotate(-60)"/><ellipse cy="14" rx="10" ry="15" transform="rotate(-60)"/>
+      <circle fill="#a264ec" r="9"/>
+    </g>
+    <path fill="#fff" d="M50 76q2 14 14 16-12 2-14 16-2-14-14-16 12-2 14-16m196 76q1 10 11 12-10 1-11 12-1-11-11-12 10-2 11-12"/>
+  </symbol>
+  <symbol id="sticker" viewBox="0 0 320 240">
+    <use href="#orange" fill="#fff" stroke="#fff" stroke-width="18" stroke-linejoin="round"/>
+    <path fill="#13764d" d="M166 60q-6-29 37-36 34-5 45 5-18 37-58 37z"/>
+    <path d="M156 64q27-24 70-28" fill="none" stroke="#64c57d" stroke-width="5" stroke-linecap="round"/>
+    <path d="m155 68-6-30" stroke="#673922" stroke-width="10" stroke-linecap="round"/>
+    <path fill="url(#fruit)" d="M158 57q52 0 71 40c35 76-19 111-74 111-70 0-104-58-73-113q20-38 76-38"/>
+    <g fill="#392754"><ellipse cx="126" cy="131" rx="6" ry="9"/><ellipse cx="188" cy="131" rx="6" ry="9"/></g>
+    <path d="M142 144q14 23 30 0" stroke="#392754" stroke-width="6" stroke-linecap="round" fill="none"/>
+    <g fill="#f3583c"><ellipse cx="111" cy="148" rx="11" ry="6"/><ellipse cx="202" cy="148" rx="11" ry="6"/></g>
+    <path d="M100 108q6-19 29-25" fill="none" stroke="#ffeb9b" stroke-width="9" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="thumbnail" viewBox="0 0 320 240">
+    <rect x="16" y="45" width="288" height="162" rx="12" fill="#9c5e78" opacity=".18"/>
+    <g clip-path="url(#frame)">
+      <path fill="url(#dusk)" d="M16 39h288v162H16z"/>
+      <circle cx="220" cy="107" r="36" fill="#fff1b1"/>
+      <path fill="#9756ac" d="M152 149l44-34 29 16 40-46 40 28v46z"/>
+      <path fill="#52348c" d="M174 156l61-44 13 5 57-58v109z"/>
+      <path fill="#34256b" d="M211 154l97-56v63z"/>
+      <path fill="#9c72cb" d="M16 148h288v54H16z"/>
+      <path fill="#ffbea0" d="M118 148h148l-84 6 44 6-91-2 26-4zm11 19h68l-46 5zm-60 15h78l-46 3z"/>
+      <path fill="#352264" d="M16 176l159 27H16zm295-19-93 18 24 7-92 20h162z"/>
+      <path d="M40 78h70m-70 19h91m-91 19h45" stroke="white" stroke-linecap="round" stroke-width="9"/>
+    </g>
+    <path fill="none" d="M13 63V36h27m235 0h32v27M13 174v30h27m235 0h32v-30" stroke="#7841f5" stroke-linecap="round" stroke-width="5"/>
+  </symbol>
+  <!-- Standalone transparent sample for the format converter. -->
+  <use href="#sticker"/>
+</svg>
