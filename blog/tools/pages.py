@@ -1,0 +1,112 @@
+"""원고에서 블로그를 새로 만들고 검사한 전체 GitHub Pages 배포본을 준비한다."""
+import argparse
+import json
+import shutil
+import sys
+import tempfile
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import unquote, urljoin, urlsplit
+
+from build import BLOG, ISLAND_RE, build_blog
+
+
+def redirect_legacy_posts(site: Path, posts):
+    # 이전 Pages의 Jekyll이 날짜가 붙은 원고에 별도의 공개 주소를 만들었다.
+    for post in posts:
+        slug = post["slug"]
+        stem = f"{post['date']}-{slug}"
+        if post["_file"] != f"{stem}.md":
+            continue
+        url = f"../p/{slug}.html"
+        alias = site / "blog" / "posts" / f"{stem}.html"
+        alias.parent.mkdir(exist_ok=True)
+        alias.write_text(
+            '<!doctype html><html lang="ko"><meta charset="utf-8"><title>글로 이동</title>\n'
+            f'<link rel="canonical" href="https://purehero.github.io/blog/p/{slug}.html">\n'
+            f'<meta http-equiv="refresh" content="0;url={url}">\n'
+            f'<a href="{url}">글로 이동</a></html>\n',
+            encoding="utf-8",
+        )
+
+
+def copy_static(root: Path, site: Path):
+    # 배포 대상만 복사한다. blog/p, index.html, post.html은 원고에서 다시 만든다.
+    for name in ("index.html", "app-ads.txt"):
+        shutil.copyfile(root / name, site / name)
+    for name in ("404.html", "CNAME", "robots.txt", "sitemap.xml", "favicon.ico"):
+        if (root / name).is_file():
+            shutil.copyfile(root / name, site / name)
+    ignore = shutil.ignore_patterns(".*", "node_modules", "_network", "tests", "*.md", "__pycache__")
+    for name in ("apps", "doc", "site", "video", "blog/assets"):
+        shutil.copytree(root / name, site / name, ignore=ignore, symlinks=True)
+    for name in ("common.js", "firebase-config.js", "post.js", "templates.js", "style.css"):
+        shutil.copyfile(root / "blog" / name, site / "blog" / name)
+    for file in site.rglob("*"):
+        if file.is_symlink():
+            raise ValueError(f"배포 파일에 심볼릭 링크가 있습니다: {file.relative_to(site)}")
+
+
+class LocalLinks(HTMLParser):
+    """외부 요청 없이 목록, 본문, 홈에서 참조한 로컬 파일을 검사한다."""
+
+    def __init__(self, site: Path, page: Path):
+        super().__init__()
+        self.site = site
+        self.page = page.relative_to(site)
+        self.base = "https://purehero.github.io/" + self.page.as_posix()
+        self.errors = []
+
+    def handle_starttag(self, tag, attrs):
+        for name, value in attrs:
+            if name not in ("src", "href", "poster") or not value or value.startswith("#"):
+                continue
+            link = urlsplit(urljoin(self.base, value))
+            if link.hostname != "purehero.github.io":
+                continue
+            target = (self.site / unquote(link.path).lstrip("/")).resolve()
+            if target.is_dir():
+                target /= "index.html"
+            if not target.is_relative_to(self.site) or not target.is_file():
+                self.errors.append(f"{self.page}:{self.getpos()[0]} — 파일 없음: {value}")
+
+
+def check_site(site: Path):
+    blog = site / "blog"
+    index = (blog / "index.html").read_text(encoding="utf-8")
+    posts = json.loads(ISLAND_RE.search(index).group(2))
+    pages = sorted((blog / "p").glob("*.html"))
+    if sorted(post["slug"] for post in posts) != sorted(page.stem for page in pages):
+        raise ValueError("블로그 목록과 생성된 글 주소가 일치하지 않습니다.")
+
+    errors = []
+    for page in [site / "index.html", blog / "index.html", *pages, *(blog / "posts").glob("*.html")]:
+        links = LocalLinks(site, page)
+        links.feed(page.read_text(encoding="utf-8"))
+        links.close()
+        errors.extend(links.errors)
+    if errors:
+        raise ValueError("\n".join(errors))
+
+
+def build_site(root: Path, output: Path):
+    if output.exists():
+        raise ValueError(f"출력 경로가 이미 있습니다. 새 경로를 지정하세요: {output}")
+    with tempfile.TemporaryDirectory() as work:
+        site = Path(work).resolve() / "pages"
+        posts = build_blog(root / "blog", site / "blog")
+        redirect_legacy_posts(site, posts)
+        copy_static(root, site)
+        check_site(site)
+        shutil.move(site, output)
+    print(f"사이트 검사 완료 — {output}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path, help="새로 생성할 배포 폴더")
+    args = parser.parse_args()
+    try:
+        build_site(BLOG.parent, args.output)
+    except (ValueError, OSError) as error:
+        sys.exit(f"사이트 빌드 실패 — {error}")

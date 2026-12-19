@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository Overview
 
-purehero.github.io — a **GitHub Pages static site**. There is no build system, package manager, linter, or test suite. Everything is plain HTML/CSS/JS served as-is; pushing to `main` deploys the site. Documentation, UI text, and commit messages are in **Korean**.
+purehero.github.io is a **GitHub Pages static site**. The [Pages workflow](.github/workflows/pages.yml) tests and builds on pushes to `develop` and `master` and on pull requests targeting either branch. Only a push to `master` or a manual run on `master` deploys the verified artifact. See [blog/README.md](blog/README.md) for the one-time Pages source setting. Documentation, UI text, and commit messages are in **Korean**.
 
 Top-level areas:
 
-- `blog/` — Firebase-backed tech blog (the only multi-file "app" in the repo; see below)
+- `blog/` — Markdown tech blog with static HTML output
 - `apps/` — standalone, self-contained single-file HTML web tools (`api_tester.html`, `dex_inspector.html`), listed in `apps/index.html`
 - `doc/privacy/<android.package>/` — privacy policy pages for the author's Android apps
 - `video/<android.package>/` — demo videos for those apps
@@ -16,21 +16,24 @@ Top-level areas:
 
 ## Running Locally
 
-The site itself has no build step, but **the blog has a Python build step** (`blog/tools/build.py`) that renders Markdown sources to static HTML. For the blog, ES modules and Google popup login break under `file://`, so use a local server:
+Run the same tests and build as CI from the repository root with Python 3.14. Preview the output over HTTP so ES modules work.
 
 ```bash
-cd blog
-python tools/build.py        # posts/*.md → p/*.html + index.html 갱신
-python -m http.server 8080   # http://localhost:8080/
+python3 -m venv .venv
+.venv/bin/python -m pip install -r blog/tools/requirements.txt
+.venv/bin/python -m unittest discover -s blog/tools -p 'test_*.py' -v
+preview="$(mktemp -d)/pages"
+.venv/bin/python blog/tools/pages.py "$preview"
+.venv/bin/python -m http.server 8080 --bind 127.0.0.1 --directory "$preview"
 ```
 
 `blog/preview.html` renders sample posts through all themes **without Firebase** — use it to check template/layout changes before touching real data.
 
 ## Blog Architecture (`blog/`)
 
-**Static blog.** Posts are Markdown files committed to the repo (`posts/*.md`, YAML frontmatter); `tools/build.py` (Python, `markdown-it-py` + `pyyaml`) renders each into a static page `p/<slug>.html` **with the article body baked into the HTML** and refreshes a JSON data island in `index.html`. Reading a post hits no backend. Firebase JS SDK v10 (gstatic CDN, ESM) is used **only for comments + Google sign-in**. Code highlighting (`highlight.js`) runs client-side on the already-rendered `<pre><code>`.
+**Static blog.** The builder renders published Markdown (`posts/*.md`, YAML frontmatter) to `p/<slug>.html` and refreshes the JSON data in `index.html`. Firebase handles comments, Google sign-in and view counts. Code highlighting runs client-side.
 
-The source of truth is `posts/*.md`, **not** Firestore. `slug` is the URL/filename. Assets (`cover`, body images) live in `assets/` and are referenced blog-root-relative (`./assets/…`); the build rewrites them to `../assets/…` on post pages. Publishing = write a `.md`, run `build.py`, commit.
+Commit the Markdown source and related assets for new articles. `tools/pages.py` builds a fresh site from these sources, ignoring existing generated HTML. Use paths relative to `blog/` for images (`./assets/…`) and other posts (`./p/<slug>.html`). The builder adjusts them on post pages.
 
 Pages/files and how they interlock:
 
@@ -49,7 +52,7 @@ A "theme" is a full template, not just colors: each `THEMES` entry in `common.js
 
 ### Publishing posts
 
-The `/tech-post` slash command (`.claude/commands/tech-post.md`) is the established workflow: research a topic, write a Korean how-to Markdown post (≥4 `##` sections for auto-TOC, fenced code blocks with language, `## 참고 자료` sources, 3–5 tags reusing existing ones), generate a cover SVG via `tools/covers.py` saved to `assets/covers/<slug>.svg`, write `posts/<date>-<slug>.md`, run `build.py`, and hand off a git-commit command.
+The `/tech-post` slash command (`.claude/commands/tech-post.md`) covers research, Korean how-to Markdown, SVG cover generation, previewing the artifact and preparing source files for a commit.
 
 ### Migrating legacy Firestore posts
 
