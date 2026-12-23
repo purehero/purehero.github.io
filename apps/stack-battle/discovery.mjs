@@ -4,6 +4,7 @@ const key='bafkreieykb5lnsohuim5s77yyo3jkffsdcoqm3vbezm7vm7acmgdtc6zuy';
 const directory='https://delegated-ipfs.dev/routing/v1/providers/'+key;
 const availability='/stack-relay/availability/4';
 const challenge='/stack-relay/challenge/2';
+const legacyChallenge='/stack-relay/challenge/1';
 const game='/stack-relay/game/2';
 const encoder=new TextEncoder();
 const clean=s=>Array.from(s.replace(/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/g,'').trim()).slice(0,24).join('');
@@ -506,7 +507,7 @@ export class Directory {
         quality.update(performance.now()-start);
         info.rtt=quality.ms;
         info.rank=quality.rank;
-        this.records.set(id,{addresses,conn,misses:0,rtt:info.rtt,quality});
+        this.records.set(id,{addresses,conn,name:info.data,misses:0,rtt:info.rtt,quality});
         this.emit(info);
         return;
       }
@@ -574,6 +575,9 @@ export class Directory {
   // one-use ticket may be duplicated if a reply is lost.
   async handshake(id,record,protocol,data,signal,onSend,minimum=25) {
     const joining=protocol===game;
+    // Older PC bots support availability/4 and game/2 but only challenge/1.
+    // Negotiate before sending so a lost reply never triggers a second invite.
+    const protocols=protocol===challenge?[challenge,legacyChallenge]:protocol;
     const budget=AbortSignal.any([signal,AbortSignal.timeout(joining?8000:10500)]);
     const failed=this.recovery?this.connection:null;
     const tried=new Set();
@@ -597,10 +601,11 @@ export class Directory {
       try {
         const wait=failed && !dialed ? Math.max(600,Math.min(1600,3*record.rtt+300)) : 3600;
         const opening=AbortSignal.any([budget,AbortSignal.timeout(wait)]);
-        pipe=new Lines(await conn.newStream(protocol,{signal:opening,runOnLimitedConnection:true}));
+        pipe=new Lines(await conn.newStream(protocols,{signal:opening,runOnLimitedConnection:true}));
         opening.throwIfAborted();
         if (!usable(conn,id,minimum-3)) throw new Error('Route closed');
-        const answer=await pipe.ask(data,joining?5000:22000,()=>{
+        const frame=pipe.stream.protocol===legacyChallenge?'challenge':data;
+        const answer=await pipe.ask(frame,joining?5000:22000,()=>{
           sent=true;
           record.conn=conn;
           onSend(pipe);
@@ -678,7 +683,7 @@ export class Directory {
       const joined=await this.hostStream(id,record,ticket[1],joinSignal,98);
       if (signal.aborted) {joined.pipe.close();return;}
       this.outgoing=null;
-      this.play(joined.pipe,joined.conn,'host',clean(ticket[2]||''));
+      this.play(joined.pipe,joined.conn,'host',clean(ticket[2]||'')||record.name);
       for (const data of joined.pending) this.emit({kind:'command',data});
     } catch {
       if (!signal.aborted) this.emit({kind:failure,peer:id});

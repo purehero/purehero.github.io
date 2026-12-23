@@ -1,6 +1,6 @@
 import {Match, SECONDS, actions, Prediction} from './game.mjs?v=20261219-2';
 import {Encoder, Decoder, terminal} from './wire.mjs?v=20261219-2';
-import {Directory} from './discovery.mjs?v=20261219-2';
+import {Directory} from './discovery.mjs?v=20261223-1';
 
 export class Online {
   constructor(notify,recordResult,now=()=>performance.now()) {

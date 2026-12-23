@@ -2,8 +2,8 @@ import {Run,Match,Computer} from './game.mjs?v=20261219-2';
 import {missions} from './missions.mjs';
 import {translate} from './i18n.mjs?v=20261219-3';
 import {hero,boardRenderer,nextRenderer} from './renderer.mjs?v=20261219-2';
-import {isLAN} from './discovery.mjs?v=20261219-2';
-import {Online} from './online.mjs?v=20261219-2';
+import {isLAN} from './discovery.mjs?v=20261223-1';
+import {Online} from './online.mjs?v=20261223-1';
 import {terminal} from './wire.mjs?v=20261219-2';
 
 const $=id=>document.getElementById(id);

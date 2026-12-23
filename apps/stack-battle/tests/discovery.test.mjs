@@ -5,10 +5,14 @@ import {Directory} from '../discovery.mjs';
 const ticket='df'.repeat(16);
 const remote='other';
 const route='/dns/relay.test/tls/ws/p2p/relay/p2p-circuit/p2p/'+remote;
+const availability='/stack-relay/availability/4';
+const challenge='/stack-relay/challenge/2';
+const legacyChallenge='/stack-relay/challenge/1';
+const game='/stack-relay/game/2';
 const encoder=new TextEncoder();
 
 class Stream extends EventTarget {
-  constructor(reply) {super();this.reply=reply;}
+  constructor(reply,protocol) {super();this.reply=reply;this.protocol=protocol;}
   send(bytes) {
     const line=new TextDecoder().decode(bytes).trimEnd();
     const response=this.reply(line);
@@ -21,8 +25,10 @@ class Stream extends EventTarget {
   async close() {this.closed=true;}
 }
 
-function lobby(t) {
-  const events=[],sent=[],tags=[],dials=[],connections=[];
+function lobby(t,{legacy=false}={}) {
+  const events=[],sent=[],tags=[],dials=[],connections=[],opened=[];
+  const supported=new Set([availability,legacyChallenge,game]);
+  if (!legacy) supported.add(challenge);
   const dir=new Directory(e=>events.push(e));
   dir.name='Tester';
   dir.node={
@@ -36,22 +42,41 @@ function lobby(t) {
   dir.scan=()=>{};
   const connection=(overrides={})=>({
     remotePeer:remote,status:'open',remoteAddr:route,
-    async newStream(protocol,options) {
+    async newStream(protocols,options) {
       assert.ok(options.runOnLimitedConnection);
+      const protocol=[].concat(protocols).find(p=>supported.has(p));
+      if (!protocol) throw new Error('No common protocol');
+      opened.push(protocol);
       return new Stream(data=>{
         sent.push(data);
-        if (protocol.endsWith('availability/4')) return 'available 2 3 Rival';
-        if (protocol.endsWith('challenge/2')) return ticket+' Rival';
-        if (protocol.endsWith('game/2')) return 'accepted\nformat3\nclock180';
-        throw new Error('Unexpected protocol');
-      });
+        if (protocol===availability) return 'available 2 3 Rival';
+        if (protocol===challenge) return ticket+' Rival';
+        if (protocol===legacyChallenge) return data==='challenge'?ticket:null;
+        if (protocol===game) return 'accepted\nformat3\nclock180';
+      },protocol);
     },
     ...overrides
   });
   const record={conn:connection(),addresses:[route],rtt:35};
   dir.records.set(remote,record);
   t.after(()=>{if(!dir.closed)dir.close();});
-  return {dir,record,connection,connections,events,sent,tags,dials,kinds:()=>events.map(e=>e.kind)};
+  return {dir,record,connection,connections,events,sent,tags,dials,opened,kinds:()=>events.map(e=>e.kind)};
+}
+
+for (const legacy of [true,false]) {
+  test(legacy?'a PC bot with only challenge/1 receives one bare challenge and joins game/2':
+    'a peer supporting both challenge versions receives one named challenge/2',async t=>{
+    const {dir,record,events,opened,sent,dials}=lobby(t,{legacy});
+    await dir.probe(remote,record.addresses);
+    await dir.request(remote);
+    assert.deepEqual(opened,[availability,legacy?legacyChallenge:challenge,game]);
+    assert.deepEqual(sent,['query',legacy?'challenge':'challenge Tester',ticket]);
+    assert.equal(dials.length,0);
+    const host=events.find(e=>e.kind==='host');
+    assert.equal(host.name,'Rival');
+    assert.equal(host.confirmed,true);
+    assert.deepEqual(events.slice(-2).map(e=>e.data),['format3','clock180']);
+  });
 }
 
 test('a verified player and its relay are protected from discovery connection pruning',async t=>{
@@ -120,13 +145,15 @@ test('the foreground dial can fall back to WebRTC Direct even while matchmaking 
   assert.deepEqual(sent,['challenge Tester',ticket]);
 });
 
-for (const [answer,kind] of [['declined','rejected'],['expired','expired'],['busy','busy'],[null,'replyError']]) {
-  test('no duplicate invitation after '+kind,async t=>{
+for (const [answer,kind,protocol=challenge] of [
+  ['declined','rejected'],['expired','expired'],['busy','busy'],[null,'replyError'],[null,'replyError',legacyChallenge]
+]) {
+  test('no duplicate invitation after '+kind+' on '+protocol,async t=>{
     const {dir,record,sent,kinds,dials}=lobby(t);
-    record.conn.newStream=async()=>new Stream(data=>{sent.push(data);return answer;});
+    record.conn.newStream=async()=>new Stream(data=>{sent.push(data);return answer;},protocol);
     await Promise.all([dir.request(remote),dir.request(remote)]);
     assert.deepEqual(kinds(),['linking','requesting',kind]);
-    assert.deepEqual(sent,['challenge Tester']);
+    assert.deepEqual(sent,[protocol===challenge?'challenge Tester':'challenge']);
     assert.equal(dir.busy,false);
     assert.equal(dials.length,0);
   });
@@ -163,9 +190,9 @@ test('leaving during an invitation cancels the wait without failure or follow-up
 
 test('a broken game route resumes on another connection without replaying the invitation',async t=>{
   const {dir,record,connection,connections,sent,kinds}=lobby(t);
-  record.conn.newStream=async protocol=>new Stream(data=>{
+  record.conn.newStream=async()=>new Stream(data=>{
     sent.push(data);
-    if (protocol.endsWith('challenge/2')) return ticket+' Rival';
+    if (data==='challenge Tester') return ticket+' Rival';
     if (data===ticket) return 'accepted';
   });
   await dir.request(remote);
