@@ -137,7 +137,7 @@ export class Room {
     const p = guest.player, seat = this.players.indexOf(p);
     this.guests.delete(p.id);
     if (this.table) {
-      Object.assign(p, {id: '', bot: true, connected: true});
+      Object.assign(p, {id: '', name: '', bot: true, connected: true});
       this.table.replace(seat);
     } else this.players.splice(seat, 1);
     this.publish(true);

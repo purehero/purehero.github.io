@@ -78,7 +78,7 @@ export class Table {
   }
   replace(seat) {
     if (seat < 1 || !this.game.players[seat] || this.game.players[seat].bot) return;
-    this.game.players[seat].bot = true;
+    Object.assign(this.game.players[seat], {bot: true, nickname: ''});
     this.commit();
   }
   rematch() {

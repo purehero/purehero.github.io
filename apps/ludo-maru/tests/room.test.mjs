@@ -40,6 +40,25 @@ test('Authenticated roster and host-controlled turns, revisions and animations',
   assert(table.game.players[1].bot);
 });
 
+test('A departing player gives the computer their pieces, but not their display name', () => {
+  const room = new Room('one', 0, () => {}, {capacity: 3, quick: true});
+  room.net.connecting = false;
+  room.players = structuredClone(players);
+  const guest = {player: room.players[1]};
+  room.guests.set('two', guest);
+  room.startGame();
+  const positions = structuredClone(room.table.game.tokens);
+  room.removeGuest(guest);
+  assert(!room.guests.has('two'));
+  assert.equal(room.players[1].name, '');
+  assert.equal(room.players[1].id, '');
+  assert.equal(room.table.game.players[1].nickname, '');
+  assert(room.table.game.players[1].bot);
+  assert.deepEqual(room.table.game.tokens, positions);
+  assert.equal(room.table.game.rematch().players[1].nickname, '');
+  assert(readMatch(room.packet, room.players, 2));
+});
+
 test('Android /room/3 nested deltas, full replacement and rejected corruption', () => {
   const {table, tick} = start();
   let previous = table.packet;
