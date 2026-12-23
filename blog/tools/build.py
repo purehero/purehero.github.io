@@ -186,7 +186,7 @@ def load_posts(posts_dir: Path):
         tags = meta.get("tags", [])
         if not isinstance(tags, list) or not all(isinstance(t, str) and t.strip() for t in tags):
             raise ValueError(f'{path.name}: tags는 문자열 목록이어야 합니다. 예시 ["AI", "웹"]')
-        for field in ("cover", "firestoreId"):
+        for field in ("cover", "firestoreId", "titleEn"):
             if field in meta and not isinstance(meta[field], str):
                 raise ValueError(f"{path.name}: {field} 값은 문자열이어야 합니다.")
         body = m.group(2)
@@ -195,6 +195,7 @@ def load_posts(posts_dir: Path):
         posts.append({
             "slug": slug,
             "title": title,
+            "titleEn": meta.get("titleEn", "").strip(),
             "date": date,
             "tags": tags,
             "cover": meta.get("cover", ""),
@@ -225,9 +226,7 @@ HEAD = """<!DOCTYPE html>
 <link rel="stylesheet" href="../style.css">
 <link id="hljs-light" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11/styles/github.min.css">
 <link id="hljs-dark" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11/styles/github-dark.min.css" disabled>
-<script>
-  (function () {{ try {{ document.documentElement.dataset.theme = localStorage.getItem("blog-theme") || "mono"; }} catch (e) {{}} }})();
-</script>
+<script src="../theme-init.js"></script>
 </head>
 <body data-slug="{slug}" data-basedir="../">
 <div class="read-progress" id="readProgress"></div>
@@ -329,6 +328,7 @@ def render_index(template: str, pub_posts) -> str:
         {
             "slug": p["slug"],
             "title": p["title"],
+            **({"titleEn": p["titleEn"]} if p["titleEn"] else {}),
             "excerpt": excerpt_from(p["body"]),
             "coverImage": asset("./", p["cover"]),
             "tags": p["tags"],

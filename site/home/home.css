@@ -187,14 +187,19 @@ article > a:hover h3 > svg, .posts a:hover > svg { transform: translate(2px,-3px
 .view-all, .back-top { gap: 8px; color: var(--copy); font-weight: 580; font-size: 15px }
 .view-all svg, .back-top svg { width: 18px; height: 18px }
 .posts { border-top: 1px solid var(--line) }
-.posts a { display: flex; align-items: center; gap: 20px; border-bottom: 1px solid var(--line); padding: 23px 4px }
-.posts i { display: grid; place-items: center; border-radius: 16px; width: 56px; height: 56px; color: #6f48dc; background: #ebe7ff; flex: none }
+.posts a {
+  display: grid; grid-template-columns: auto minmax(0,1fr) auto auto; align-items: center;
+  grid-template-areas: "icon tags date arrow" "icon title date arrow";
+  column-gap: 20px; border-bottom: 1px solid var(--line); padding: 23px 4px
+}
+.posts i { grid-area: icon; display: grid; place-items: center; border-radius: 16px; width: 56px; height: 56px; color: #6f48dc; background: #ebe7ff }
 .posts a:nth-child(2) i { background: #ffefdb; color: #bd5b00 }
 .posts a:nth-child(3) i { background: #d9f8ef; color: #11765d }
-.posts h3 { font-size: 19px; font-weight: 660; padding-top: 3px }
-.posts small { font-size: 14px; font-weight: 550; color: var(--dim) }
-.posts time { margin-left: auto; font-size: 15px; font-variant-numeric: tabular-nums; color: var(--dim) }
-.posts > a > svg { margin-left: 20px }
+.posts a:nth-child(4) i { background: #e4efff; color: #345bbf }
+.posts h3 { grid-area: title; font-size: 19px; font-weight: 660; padding-top: 3px }
+.posts small { grid-area: tags; font-size: 14px; font-weight: 550; color: var(--dim) }
+.posts time { grid-area: date; font-size: 15px; font-variant-numeric: tabular-nums; color: var(--dim) }
+.posts > a > svg { grid-area: arrow; margin-left: 20px }
 footer { position: relative; gap: 20px; padding: 54px 0 52px }
 footer .brand { font-size: 22px; gap: 6px }
 footer > span { font-size: 14px; color: var(--dim) }
@@ -278,8 +283,8 @@ footer > span { font-size: 14px; color: var(--dim) }
   .cover { border-radius: 13px; aspect-ratio: 1.65 }
   .save { right: 10px; top: 10px; width: 32px; height: 32px }
   .save svg { width: 17px; height: 17px }
-  .posts a { gap: 15px; padding: 18px 0 }
-  .posts time { display: none }
+  .posts a { grid-template-areas: "icon tags date arrow" "icon title title arrow"; column-gap: 15px; padding: 18px 0 }
+  .posts time { font-size: 13px }
   .posts > a > svg { margin-left: auto }
   .posts h3 { font-size: 17px }
   .posts i { width: 48px; height: 48px; border-radius: 14px }
@@ -330,11 +335,11 @@ footer > span { font-size: 14px; color: var(--dim) }
   .save svg { height: 16px; width: 16px }
   .view-all { font-size: 14px; gap: 4px }
   #blog { margin-top: 43px }
-  .posts a { padding: 17px 0; gap: 12px }
+  .posts a { padding: 17px 0; gap: 3px 12px }
   .posts i { height: 44px; width: 44px }
   .posts svg { width: 20px; height: 20px }
   .posts > a > svg { width: 17px; height: 17px }
-  .posts small { font-size: 12.5px }
+  .posts small, .posts time { font-size: 12.5px }
   .posts h3 { font-size: 15px; padding: 0 }
   footer { gap: 9px; padding: 30px 0 }
   footer .brand { font-size: 18px; gap: 4px }

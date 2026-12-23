@@ -101,28 +101,25 @@ export const THEMES = [
   { id: "carbon",   name: "카본 (다크)",   dark: true,
     layout: { header: "inline", hero: "feature", grid: "3col",  sidebar: "none",  container: "wide" } },
 ];
-export const DEFAULT_THEME = "mono";
-const THEME_KEY = "blog-theme";
+export const DEFAULT_THEME = "magazine";
 
 export function themeDef(id) {
   return THEMES.find((t) => t.id === id) || THEMES.find((t) => t.id === DEFAULT_THEME);
 }
 export function currentTheme() {
-  const saved = localStorage.getItem(THEME_KEY);
-  return THEMES.some((t) => t.id === saved) ? saved : DEFAULT_THEME;
+  return themeDef(document.documentElement.dataset.theme).id;
 }
 export function currentLayout() {
   return themeDef(currentTheme()).layout;
 }
 
-// data-theme(팔레트/폰트) + data-header(헤더 배치) 적용, 저장, 코드 하이라이트
+// data-theme(팔레트/폰트) + data-header(헤더 배치) 적용, 코드 하이라이트
 // 라이트/다크 전환, 그리고 다른 스크립트가 다시 그릴 수 있도록 themechange 발행.
 export function applyTheme(id) {
   const def = themeDef(id);
   const root = document.documentElement;
   root.dataset.theme = def.id;
   root.dataset.header = def.layout.header;
-  localStorage.setItem(THEME_KEY, def.id);
   const light = document.getElementById("hljs-light");
   const darkCss = document.getElementById("hljs-dark");
   if (light) light.disabled = def.dark;
@@ -182,6 +179,11 @@ export function slugifyHeading(text) {
 
 export function fmtDate(ts) {
   if (!ts) return "";
+  // 발행일은 시각이 없는 달력 날짜다. 현지 시차로 전날이 되지 않도록 한다.
+  if (typeof ts === "string" && /^\d{4}-\d{2}-\d{2}$/.test(ts)) {
+    const [year, month, day] = ts.split("-").map(Number);
+    return `${year}년 ${month}월 ${day}일`;
+  }
   const d = ts.toDate ? ts.toDate() : new Date(ts);
   if (isNaN(d)) return "";
   return d.toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" });
@@ -228,7 +230,10 @@ export function mountHeader(active = "") {
   applyTheme(currentTheme());
   const sel = header.querySelector("#themeSelect");
   sel.value = currentTheme();
-  sel.addEventListener("change", () => applyTheme(sel.value));
+  sel.addEventListener("change", () => {
+    applyTheme(sel.value);
+    try { localStorage.setItem("blog-theme-choice", sel.value); } catch { /* 현재 화면에만 적용 */ }
+  });
 
   const slot = header.querySelector("#authSlot");
   onUser((user) => {

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 모델 5종 · 지표별 성적표 | Purehero</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: #eef8f5; letter-spacing: -.015em }
+    main { max-width: 740px; margin: auto; padding: 22px; background: #162728; border-radius: 16px; font-variant-numeric: tabular-nums }
+    header, .result, footer { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+    label { color: #90ebd0; font-size: 15px; font-weight: 700 }
+    small, footer { font-size: 13px; color: #bbcfcc }
+    select { margin: 10px 0 0; display: block; width: 100%; font: inherit; font-weight: 600; background: #f3fcfa; color: #122728; border-radius: 8px; padding: 11px 8px; border: 0 }
+    select:focus-visible { outline: 3px solid #91e7d2; outline-offset: 3px }
+    p { margin: 12px 0 0; font-size: 14px; color: #d1e0de; word-break: keep-all; overflow-wrap: anywhere }
+    ol { margin: 18px 0; padding: 0; list-style: none }
+    li { margin: 0 0 13px }
+    .result { font-weight: 550; line-height: 1.4 }
+    .rank { width: 2.1em; color: #b4c8c4; font-size: 13px; font-weight: 400 }
+    .model { flex: 1 }
+    .bar { margin-top: 6px; height: 8px; background: #324547; border-radius: 5px; overflow: hidden }
+    .bar span { height: 100%; display: block; background: #90b8c7; border-radius: 5px }
+    li:first-child .bar span { background: #71ebc5 }
+    li:first-child .result { color: #9afcda }
+    footer { border-top: 1px solid #395054; padding-top: 11px; flex-wrap: wrap }
+    @media (max-width: 460px) {
+      main { padding: 16px 13px }
+      .result { font-size: 15px; gap: 4px }
+      small, footer { font-size: 12px }
+      select { font-size: 15px }
+    }
+    @media (max-width: 325px) {
+      .result, select { font-size: 14px }
+      small { font-size: 11px }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header><label for="metric">평가 항목 선택</label><small>모델 5종 · 2026.12.21</small></header>
+    <select id="metric">
+      <option>코드 수정 · FrontierCode 2.0</option>
+      <option>터미널 · Terminal-Bench 4.1</option>
+      <option>종합 · AA 지수 v5.1</option>
+      <option>업무 자동화 · AutomationBench 1.5</option>
+    </select>
+    <noscript>본문의 표에서 4개 항목을 모두 볼 수 있다.</noscript>
+    <div aria-live="polite" aria-atomic="true">
+      <p id="detail"></p>
+      <ol id="results" role="list"></ol>
+      <footer><span id="unit"></span><span>자료 · Anthropic 발표표</span></footer>
+    </div>
+  </main>
+  <script>
+    // Columns follow the published comparison table and its downloadable CSV.
+    const models = [["Claude Opus 5.6",57.6,73,65,63],["Claude Sonnet 5.6",52.1,67.9,59,50],["GPT-6.3 Astra",44.1,67.3,61,45],["Gemini 4 Neon",46.2,65.2,59,71],["Gemini Helium",37,60,55,52]]
+    const details = [
+      'FrontierCode 2.0 Main의 코드 수정 항목별 가중 점수',
+      '터미널 환경에서 주어진 과제를 완료한 비율',
+      '여러 시험을 종합한 지수다. 같은 점수는 공동 순위로 표시한다.',
+      '업무 100개 중 다섯 번 모두 성공한 비율이다. (pass^5)'
+    ]
+    const menu = document.getElementById('metric')
+    const results = document.getElementById('results')
+    function cell(className, value) {
+      const span = document.createElement('span')
+      span.className = className
+      span.textContent = value
+      return span
+    }
+    function render() {
+      const col = menu.selectedIndex + 1
+      const points = col === 3
+      document.getElementById('detail').textContent = details[col - 1]
+      document.getElementById('unit').textContent = points ? '표시 범위 0~100점' : '표시 범위 0~100%'
+      const rows = [...models].sort((a, b) => b[col] - a[col])
+      let rank = 1
+      results.replaceChildren()
+      rows.forEach((row, index) => {
+        if (index && row[col] !== rows[index - 1][col]) rank = index + 1
+        const item = document.createElement('li')
+        const title = document.createElement('div')
+        title.className = 'result'
+        title.append(cell('rank', rank + '위'), cell('model', row[0]),
+          cell('score', points ? row[col] + '점' : row[col].toFixed(1) + '%'))
+        const track = document.createElement('div')
+        track.className = 'bar'
+        track.setAttribute('aria-hidden', 'true')
+        const bar = document.createElement('span')
+        bar.style.width = row[col] + '%'
+        track.append(bar)
+        item.append(title, track)
+        results.append(item)
+      })
+    }
+    menu.addEventListener('change', render)
+    render()
+  </script>
+</body>
+</html>

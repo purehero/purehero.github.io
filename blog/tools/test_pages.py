@@ -1,5 +1,6 @@
 """원고만 바뀐 체크아웃에서 실제 배포 경로를 검사한다."""
 import json
+import re
 import shutil
 import tempfile
 import unittest
@@ -23,7 +24,8 @@ class PagesTest(unittest.TestCase):
         shutil.copyfile(BLOG / "index.html", self.blog / "index.html")
         for file in BLOG.glob("*.js"):
             shutil.copyfile(file, self.blog / file.name)
-        self.write("index.html", '<a href="./blog/">글 목록</a>')
+        self.write("index.html", '<a href="./blog/">글 목록</a>\n'
+                   '<!-- latest-posts -->이전 목록<!-- /latest-posts -->')
         for path in ("app-ads.txt", "apps/stack-battle/index.html", "site/index.html",
                      "video/demo.mp4", "doc/privacy/app/index.html", "blog/style.css",
                      "blog/assets/img/test.svg"):
@@ -74,7 +76,7 @@ class PagesTest(unittest.TestCase):
         index = (self.blog / "index.html").read_bytes()
         for field, value in (("slug", "first"), ("slug", "../bad"), ("title", " "),
                              ("tags", "AI, 웹"), ("tags", [123]), ("published", "false"),
-                             ("date", "2026-02-31"), ("cover", 1)):
+                             ("date", "2026-02-31"), ("cover", 1), ("titleEn", 123)):
             with self.subTest(field=field, value=value):
                 self.post("bad", **{field: value})
                 with self.assertRaises(ValueError) as caught:
@@ -134,9 +136,50 @@ class PagesTest(unittest.TestCase):
             self.assertIn(target, str(caught.exception))
         self.assertFalse(self.out.exists())
 
-    def test_unpublishing_featured_post_requires_updating_home(self):
+    def test_home_uses_the_latest_four_published_posts_in_blog_order(self):
+        for name in ("alpha", "beta", "gamma", "delta", "epsilon"):
+            self.post(name, date="2026-12-22")
+        self.post("new", date="2026-12-23", title='제목 <b> & "인용"',
+                  titleEn='New "post"', tags=["AI", "데이터 분석", "보안"])
+        self.post("draft", date="2026-12-24", published=False)
+        original = (self.root / "index.html").read_text(encoding="utf-8")
+        build_site(self.root, self.out)
+        home = (self.out / "index.html").read_text(encoding="utf-8")
+        index = (self.out / "blog/index.html").read_text(encoding="utf-8")
+        entries = json.loads(ISLAND_RE.search(index).group(2))
+        self.assertEqual(re.findall(r'data-post="([^"]+)"', home),
+                         [entry["slug"] for entry in entries[:4]])
+        self.assertIn('href="./blog/p/new.html"', home)
+        self.assertIn('<time datetime="2026-12-23">2026.12.23</time>', home)
+        self.assertIn('data-en="New &quot;post&quot;">제목 &lt;b&gt; &amp; &quot;인용&quot;', home)
+        self.assertIn('data-en="AI · Data analysis">AI · 데이터 분석</small>', home)
+        self.assertEqual(entries[0]["titleEn"], 'New "post"')
+        self.assertNotIn("이전 목록", home)
+        self.assertNotIn("draft", home)
+        self.assertEqual(original, (self.root / "index.html").read_text(encoding="utf-8"))
+
+        # 비공개 처리하면 이전 링크가 사라지고 다섯 번째 글이 메인에 올라온다.
+        self.post("new", published=False)
+        second = self.out.with_name("next")
+        build_site(self.root, second)
+        latest = (second / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r'data-post="([^"]+)"', latest),
+                         [entry["slug"] for entry in entries[1:5]])
+
+    def test_home_with_no_published_posts_and_broken_template(self):
         self.post("draft", published=False)
-        self.write("index.html", '<a href="./blog/p/draft.html">추천 글</a>')
+        build_site(self.root, self.out)
+        self.assertIn("아직 발행된 글이 없습니다.", (self.out / "index.html").read_text(encoding="utf-8"))
+        for n in (0, 2):
+            with self.subTest(blocks=n):
+                self.write("index.html", "<!-- latest-posts --><!-- /latest-posts -->" * n)
+                with self.assertRaisesRegex(ValueError, "latest-posts"):
+                    build_site(self.root, self.out.with_name("broken"))
+
+    def test_missing_manual_link_on_home_still_stops_release(self):
+        self.post("draft", published=False)
+        self.write("index.html", '<a href="./blog/p/draft.html">추천 글</a>'
+                   '<!-- latest-posts --><!-- /latest-posts -->')
         with self.assertRaisesRegex(ValueError, "index.html.*draft.html"):
             build_site(self.root, self.out)
         self.assertFalse(self.out.exists())

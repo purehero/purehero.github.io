@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="396" viewBox="0 0 720 396" role="img" aria-labelledby="title desc">
+  <title id="title">주문자와 배송 기록을 따로 세는 예시</title>
+  <desc id="desc">한 사람이 본인에게 두 번, 가족에게 한 번 상품을 보냈다면 등록 한 건과 배송 세 건이 남는다. 등장하는 사람은 두 명이다.</desc>
+  <rect width="720" height="396" fill="#fdf8f9"/>
+  <g font-family="system-ui, 'Apple SD Gothic Neo', sans-serif" fill="#35262e">
+    <text x="36" y="53" font-size="25" font-weight="700">한 계정에서 주문을 세 번 했다면</text>
+    <text x="680" y="53" text-anchor="end" font-size="21" fill="#835066">가상 사례</text>
+    <g fill="none" stroke="#bd8ca2" stroke-width="3">
+      <path d="M220 192H322V112H387M322 192H387M322 192V272H387"/>
+    </g>
+    <rect x="35" y="131" width="208" height="122" rx="14" fill="#502d43"/>
+    <text x="139" y="182" font-size="24" text-anchor="middle" fill="#fff">고객 등록 1건</text>
+    <text x="139" y="219" text-anchor="middle" font-size="23" fill="#f6cfdf">주문자 본인</text>
+    <g fill="#f3e4eb">
+      <rect x="387" y="81" width="298" height="62" rx="12"/>
+      <rect x="387" y="161" width="298" height="62" rx="12"/>
+      <rect x="387" y="241" width="298" height="62" rx="12" fill="#e1eeea"/>
+    </g>
+    <g font-size="23" text-anchor="middle">
+      <text x="536" y="120">첫 배송　 ·　 본인 수령</text>
+      <text x="536" y="200">둘째 배송 ·　 본인 수령</text>
+      <text x="536" y="280">셋째 배송 ·　 가족 수령</text>
+    </g>
+    <path d="M36 324H684" stroke="#dcc3d0"/>
+    <text x="360" y="368" font-size="24" text-anchor="middle" font-weight="700">고객 등록 1건　·　배송 3건　·　등장인물 2명</text>
+  </g>
+</svg>

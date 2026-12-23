@@ -183,6 +183,9 @@
     ['updates', 'AI 기능 소식', 'AI feature updates', '새 기능 뉴스 ChatGPT Gemini']
   ]
   const postNames = {
+    'ai-agent-tool-use-loop': 'Building an AI agent with tool calling and MCP',
+    'new-ai-models-2026-performance': 'How to read AI model benchmarks',
+    'static-blog-howto': 'Publishing a static blog with Markdown',
     'claude-code-fable-5-efficient': 'Using Claude Code efficiently',
     'gpt-5-6-sol-preview': 'GPT-5.6 preview',
     'anthropic-update-2026-07-07': 'Anthropic updates for July 7'
@@ -198,12 +201,13 @@
     }]))
     for (const item of articles) {
       if (!item || !/^[a-z0-9][a-z0-9-]*$/i.test(item.slug) || typeof item.title !== 'string') continue
-      const tags = [item.title, item.slug, ...(Array.isArray(item.tags) ? item.tags : [])].join(' ')
+      const english = item.titleEn || postNames[item.slug] || item.title
+      const tags = [item.title, english, item.slug, ...(Array.isArray(item.tags) ? item.tags : [])].join(' ')
       const existing = posts.get(item.slug)
       if (existing) existing.tags += ' ' + tags
       else posts.set(item.slug, {
         href: './blog/p/' + item.slug + '.html', group: 'blog',
-        title: text(item.title, postNames[item.slug] || item.title), tags
+        title: text(item.title, english), tags
       })
     }
     entries = [

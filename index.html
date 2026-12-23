@@ -21,8 +21,8 @@
       if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme
     } catch {}
   </script>
-  <link rel="stylesheet" href="./site/home/home.css?v=20261219">
-  <script defer src="./site/home/home.js?v=20261219"></script>
+  <link rel="stylesheet" href="./site/home/home.css?v=20261223">
+  <script defer src="./site/home/home.js?v=20261223"></script>
 </head>
 <body id="top">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -41,6 +41,8 @@
     <symbol id="notes" viewBox="0 0 24 24"><path d="M5 18V5a2 2 0 0 1 2-2h12v18H7a2 2 0 0 1 0-4h12M9 7h6m-6 4h4"/></symbol>
     <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-4-13-4 16"/></symbol>
     <symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5Z"/><path d="m8.5 11.5 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="chart" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></symbol>
   </svg>
 
   <a href="#projects" class="skip" data-en="Skip to projects">프로젝트 바로가기</a>
@@ -151,25 +153,40 @@
     </section>
     <section id="blog" aria-labelledby="blog-title">
       <div class="section-heading">
-        <h2 id="blog-title" data-en="Blog posts">블로그 글</h2>
+        <h2 id="blog-title" data-en="Latest posts">최신 블로그 글</h2>
         <a class="view-all" href="./blog/"><span data-en="Read the blog">블로그 전체 보기</span><svg aria-hidden="true"><use href="#right"/></svg></a>
       </div>
       <div class="posts">
-        <a href="./blog/p/ai-agent-tool-use-loop.html" data-post="ai-agent-tool-use-loop">
+        <!-- latest-posts -->
+        <a href="./blog/p/konami-style-data-breach.html" data-post="konami-style-data-breach">
+          <i><svg aria-hidden="true"><use href="#shield"/></svg></i>
+          <small data-en="Security · Games">보안 · 게임</small>
+          <h3 data-en="What the Konami Style breach numbers tell shoppers">코나미 스타일 해킹, 224만 건과 600만 건을 따로 세는 이유</h3>
+          <time datetime="2026-12-23">2026.12.23</time>
+          <svg aria-hidden="true"><use href="#go"/></svg>
+        </a>
+        <a href="./blog/p/javascript-temporal-check-in.html" data-post="javascript-temporal-check-in">
           <i><svg aria-hidden="true"><use href="#code"/></svg></i>
-          <div><small>AI · Python</small><h3 data-en="Building an AI agent with tool calling and MCP">AI 에이전트 만들기 — 툴 콜링과 MCP</h3></div>
-          <time datetime="2026-07-10">2026.07.10</time><svg aria-hidden="true"><use href="#go"/></svg>
+          <small data-en="Web · JavaScript">웹 · JavaScript</small>
+          <h3 data-en="Keeping check-in dates correct with JavaScript Temporal">1월 1일 예약이 12월 31일로 보일 때, 자바스크립트 Temporal 쓰는 법</h3>
+          <time datetime="2026-12-23">2026.12.23</time>
+          <svg aria-hidden="true"><use href="#go"/></svg>
         </a>
-        <a href="./blog/p/new-ai-models-2026-performance.html" data-post="new-ai-models-2026-performance">
+        <a href="./blog/p/claude-5-6-holiday-usage.html" data-post="claude-5-6-holiday-usage">
           <i><svg aria-hidden="true"><use href="#star"/></svg></i>
-          <div><small>AI · LLM</small><h3 data-en="How to read AI model benchmarks">새 AI 모델의 성능 지표를 읽는 법</h3></div>
-          <time datetime="2026-07-10">2026.07.10</time><svg aria-hidden="true"><use href="#go"/></svg>
+          <small data-en="AI · Claude">AI · Claude</small>
+          <h3 data-en="Claude 5.6 holiday usage limits and the one-time reset">클로드 5.6 공개, 연말 사용량 2배와 1회 초기화 챙기는 법</h3>
+          <time datetime="2026-12-23">2026.12.23</time>
+          <svg aria-hidden="true"><use href="#go"/></svg>
         </a>
-        <a href="./blog/p/static-blog-howto.html" data-post="static-blog-howto">
-          <i><svg aria-hidden="true"><use href="#notes"/></svg></i>
-          <div><small>Web · Markdown</small><h3 data-en="Publishing a static blog with Markdown">정적 블로그로 전환하기 — 빌드로 글 발행하기</h3></div>
-          <time datetime="2026-07-08">2026.07.08</time><svg aria-hidden="true"><use href="#go"/></svg>
+        <a href="./blog/p/ai-scorecard-december-2026.html" data-post="ai-scorecard-december-2026">
+          <i><svg aria-hidden="true"><use href="#chart"/></svg></i>
+          <small data-en="AI · Data analysis">AI · 데이터 분석</small>
+          <h3 data-en="December AI scorecard for coding and workflow automation">12월 AI 성적표, 코딩과 업무 자동화에서 1위가 갈린 이유</h3>
+          <time datetime="2026-12-23">2026.12.23</time>
+          <svg aria-hidden="true"><use href="#go"/></svg>
         </a>
+        <!-- /latest-posts -->
       </div>
     </section>
   </main>

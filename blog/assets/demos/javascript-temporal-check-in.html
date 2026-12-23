@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>체크인 날짜와 시각 비교 | Purehero</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; color: #312c26; font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; letter-spacing: -.01em }
+    main { max-width: 740px; margin: auto; padding: 22px; background: #fffbf3; border: 1px solid #e8d8be; border-radius: 16px }
+    header, .inputs, .row { display: flex; justify-content: space-between; gap: 12px; align-items: center }
+    header strong { font-size: 17px }
+    button, input, select { background: white; border: 1px solid #c7b79e; border-radius: 8px; padding: 9px; font: inherit; color: inherit; min-height: 44px }
+    button { padding: 6px 12px; cursor: pointer; font-size: 14px; color: #734318 }
+    :focus-visible { outline: 3px solid #9b631c; outline-offset: 2px }
+    .inputs { margin: 16px 0; align-items: stretch }
+    label { flex: 1; min-width: 0; font-weight: 600; font-size: 14px }
+    input, select { display: block; width: 100%; font-size: 16px; margin-top: 4px; min-width: 0; font-weight: 400 }
+    .row { padding: 14px 0; border-top: 1px solid #e9dfcb }
+    .row span { font-size: 14px; color: #64533d }
+    .row b { font-size: 19px; font-variant-numeric: tabular-nums; color: #106354; white-space: nowrap }
+    .row:first-child b { color: #a3441d }
+    p { margin: 1px 0 0; color: #66563f; font-size: 13px; word-break: keep-all; overflow-wrap: anywhere }
+    #error { color: #992a0b; font-size: 15px }
+    [hidden] { display: none }
+    @media (max-width: 470px) {
+      main { padding: 14px }
+      header strong { font-size: 16px }
+      .inputs { gap: 10px; margin: 11px 0; flex-wrap: wrap }
+      label { flex-basis: 141px }
+      button { padding: 6px 9px }
+      .row { display: grid; gap: 2px; padding: 9px 0 }
+      input, select { padding: 7px 4px }
+      .row b { font-size: 18px }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header><strong>서울 호텔 · 오후 3시 입실</strong><button type="button" id="reset">초기화</button></header>
+    <div class="inputs">
+      <label>체크인 날짜<input type="date" id="date" value="2027-01-01" min="2026-01-01" max="2028-12-31" required></label>
+      <label>내가 보는 도시
+        <select id="zone">
+          <option value="America/Los_Angeles">로스앤젤레스</option>
+          <option value="America/New_York">뉴욕</option>
+          <option value="Europe/London">런던</option>
+          <option value="Asia/Seoul">서울</option>
+          <option value="Pacific/Honolulu">호놀룰루</option>
+        </select>
+      </label>
+    </div>
+    <noscript>날짜와 도시를 바꾸려면 자바스크립트가 필요하다.</noscript>
+    <div aria-live="polite" aria-atomic="true">
+      <p id="error" hidden>2026년부터 2028년 사이의 날짜를 선택해 주세요.</p>
+      <div id="results" hidden>
+        <div class="row"><span>UTC 자정으로 해석한 결과</span><b id="utc"></b></div>
+        <div class="row"><span>예약증에 적을 날짜</span><b id="day"></b></div>
+        <div class="row"><span>입실 시작 시각 · 선택한 도시 기준</span><b id="moment"></b></div>
+        <p id="method"></p>
+      </div>
+    </div>
+  </main>
+  <script>
+    const get = id => document.getElementById(id)
+    const date = get('date')
+    const zone = get('zone')
+    function show() {
+      const valid = date.value && date.validity.valid
+      get('results').hidden = !valid
+      get('error').hidden = !!valid
+      if (!valid) return
+      const fmt = new Intl.DateTimeFormat('en-GB', {
+        timeZone: zone.value, year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+      })
+      function local(value) {
+        const parts = Object.fromEntries(fmt.formatToParts(value).map(p => [p.type, p.value]))
+        return parts.year + '-' + parts.month + '-' + parts.day + ' ' + parts.hour + ':' + parts.minute
+      }
+      get('utc').textContent = local(new Date(date.value))
+      if (typeof globalThis.Temporal?.PlainDate?.from === 'function') {
+        const day = Temporal.PlainDate.from(date.value)
+        const checkIn = day.toZonedDateTime({ timeZone: 'Asia/Seoul', plainTime: '15:00' })
+        get('day').textContent = day.toString()
+        get('moment').textContent = local(checkIn.epochMilliseconds)
+        get('method').textContent = 'Temporal 사용 중 · 예약 날짜에 서울 시간대를 붙여 입실 시각을 계산했다.'
+      } else {
+        get('day').textContent = date.value
+        get('moment').textContent = local(new Date(date.value + 'T15:00:00+09:00'))
+        get('method').textContent = 'Temporal 미지원 · 날짜는 그대로 두고 서울의 이 기간 시차(+09:00)를 적용했다.'
+      }
+    }
+    date.addEventListener('input', show)
+    zone.addEventListener('change', show)
+    get('reset').addEventListener('click', () => {
+      date.value = date.defaultValue
+      zone.selectedIndex = 0
+      show()
+    })
+    show()
+  </script>
+</body>
+</html>

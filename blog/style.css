@@ -1,7 +1,8 @@
 /* =============================================================================
    purehero · Tech Guide — Multi-theme blog styles
    테마는 <html data-theme="..."> 로 전환합니다. (common.js / 헤더 선택기)
-     mono     클린 테크   (Diz Paulo 참조: 뉴트럴·산세리프·리스트형 카드) — 기본
+     magazine 뉴스 매거진 (헤드라인과 3열 목록) — 기본
+     mono     클린 테크   (Diz Paulo 참조: 뉴트럴·산세리프·리스트형 카드)
      paper    따뜻한 매거진 (Ivan Khris 참조: 종이톤·세리프·그리드 카드)
      classic  블루 테크    (기존 스타일)
      midnight 미드나잇     (다크 에디토리얼·세리프)
@@ -18,13 +19,6 @@
   --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
   --accent-line: color-mix(in srgb, var(--accent) 30%, transparent);
 
-  /* 기본(mono) 팔레트 — data-theme 미설정 시 폴백 */
-  --bg: #f7f8fa; --bg2: #ffffff; --bg3: #eceef2;
-  --fg: #17181c; --muted: #697086;
-  --accent: #2f6feb; --accent-2: #0ea5a5;
-  --border: #e4e6ec; --code-bg: #f4f6f9; --danger: #d64545;
-  --shadow: 0 14px 40px rgba(40,30,20,.12); --shadow-sm: 0 4px 16px rgba(40,30,20,.08);
-  --head-font: var(--sans);
   --card-layout: grid;
 }
 
@@ -53,10 +47,10 @@
   --shadow: 0 12px 34px rgba(59,102,214,.14); --shadow-sm: 0 4px 16px rgba(59,102,214,.10);
   --head-font: var(--sans);
 }
-:root[data-theme="magazine"] {
+:root, :root[data-theme="magazine"] {
   --bg: #ffffff; --bg2: #ffffff; --bg3: #f2f2f5;
-  --fg: #1b1b1f; --muted: #70737a;
-  --accent: #e23b3b; --accent-2: #1f6feb;
+  --fg: #1b1b1f; --muted: #62656d;
+  --accent: #c62c33; --accent-2: #1f6feb;
   --border: #e6e6ea; --code-bg: #f6f6f8; --danger: #c0392b;
   --shadow: 0 14px 40px rgba(20,20,30,.12); --shadow-sm: 0 4px 16px rgba(20,20,30,.08);
   --head-font: var(--sans);
@@ -202,7 +196,8 @@ img { max-width: 100%; }
   border: 1px solid var(--border); border-radius: 999px; padding: 12px 20px;
   margin-bottom: 4px; box-shadow: var(--shadow-sm);
 }
-.search input { flex: 1; border: none; background: none; color: var(--fg); font: inherit; outline: none; }
+.search input[type="text"] { flex: 1; min-width: 0; padding: 0; border: none; background: none; color: var(--fg); font: inherit; outline: none; box-shadow: none; }
+.search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .search .icon { color: var(--muted); }
 
 .section-head { display: flex; align-items: baseline; gap: 12px; margin: 36px 0 22px; padding-bottom: 12px; border-bottom: 2px solid var(--fg); }
@@ -273,6 +268,40 @@ img { max-width: 100%; }
 .feat-big.no-img h2, .feat-small.no-img h3 { color: var(--fg); }
 .feat-big.no-img .eyebrow, .feat-small.no-img .eyebrow { color: var(--accent); }
 
+/* 글자가 들어간 표지와 헤드라인을 분리해 작은 화면에서도 제목 전체를 읽게 한다. */
+:root[data-theme="magazine"] {
+  .layout[data-container="wide"] { padding-top: 22px; }
+  .search { margin-bottom: 24px; padding-block: 9px; box-shadow: none; background: var(--bg3); }
+  .feature-row { grid-template-columns: minmax(0, 2.12fr) minmax(0, 1fr); gap: 30px; }
+  .feat-col { grid-template-rows: auto auto; gap: 20px; }
+  .feat-big, .feat-small {
+    min-height: 0; border: 0; border-radius: 0; color: var(--fg); background: var(--bg);
+  }
+  .feature-row img {
+    position: static; display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; border-radius: 12px;
+  }
+  .feature-row .scrim { display: none; }
+  .feature-row .hcontent { position: static; padding: 10px 0 0; }
+  .feature-row .eyebrow { color: var(--accent); }
+  .feat-big { display: flex; flex-direction: column; }
+  .feat-big img { order: 1; }
+  .feat-big .hcontent {
+    display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; padding: 0 0 16px;
+  }
+  .feat-big .meta { grid-area: 1 / 2; margin: 0; font-size: .78rem; color: var(--muted); }
+  .feat-big .meta::before { content: ""; border-left: 1px solid var(--border); margin-right: 12px; }
+  .feature-row h2, .feature-row h3, .post-card h2 {
+    color: var(--fg); letter-spacing: -.025em; line-height: 1.35;
+    word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance;
+  }
+  .feat-big h2 { grid-column: 1 / -1; font-size: clamp(1.42rem, 2.85vw, 2.18rem); margin-top: 10px; }
+  .feature-row h3 { font-size: clamp(1rem, 1.5vw, 1.15rem); margin-top: 2px; }
+  .feature-row a:hover :is(h2, h3), .post-card:hover h2 { color: var(--accent); }
+  .post-card .cover { aspect-ratio: 8 / 5; }
+  .sidebar { top: 150px; }
+  .article h2, .article h3 { scroll-margin-top: 155px; }
+}
+
 /* ---- Post list / cards ---------------------------------------------------- */
 .post-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; }
 .post-card {
@@ -334,11 +363,16 @@ img { max-width: 100%; }
 .article-head .cover { width: 100%; border-radius: 16px; margin-top: 28px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
 
 .article { font-size: 1.08rem; line-height: 1.85; }
+.article :is(p, li, h2, h3) { word-break: keep-all; overflow-wrap: anywhere; }
 .article > *:first-child { margin-top: 0; }
 .article h2 { font-family: var(--head-font); font-weight: 700; font-size: 1.65rem; letter-spacing: -.01em; margin: 1.9em 0 .55em; scroll-margin-top: 92px; }
 .article h3 { font-family: var(--head-font); font-weight: 700; font-size: 1.3rem; margin: 1.6em 0 .5em; scroll-margin-top: 92px; }
 .article p { margin: 1.1em 0; }
 .article img { border-radius: 12px; border: 1px solid var(--border); display: block; margin: 1.4em auto; box-shadow: var(--shadow-sm); }
+.article-demo { display: block; width: 100%; border: 0; }
+@media (max-width: 375px) {
+  .article-demo { min-height: 505px; }
+}
 .article .video-embed { position: relative; width: 100%; aspect-ratio: 16 / 9; margin: 1.6em 0; }
 .article .video-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 12px; box-shadow: var(--shadow-sm); }
 .article .livescores { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin: 1.6em 0; background: var(--bg3); box-shadow: var(--shadow-sm); }
@@ -360,7 +394,8 @@ img { max-width: 100%; }
 .article li { margin: .4em 0; }
 .article blockquote { margin: 1.5em 0; padding: .6em 1.4em; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 10px 10px 0; font-style: italic; }
 .article table { width: 100%; border-collapse: collapse; margin: 1.4em 0; font-size: .95rem; display: block; overflow-x: auto; }
-.article th, .article td { border: 1px solid var(--border); padding: 9px 13px; text-align: left; }
+.article th, .article td { border: 1px solid var(--border); padding: 9px 13px; text-align: left; word-break: keep-all; }
+.article td[style*="text-align:right"] { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .article th { background: var(--bg3); font-weight: 600; }
 .article code { font-family: "SFMono-Regular", ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .88em; background: var(--code-bg); border: 1px solid var(--border); border-radius: 5px; padding: .12em .4em; }
 .article pre { position: relative; background: var(--code-bg); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; overflow-x: auto; margin: 1.5em 0; box-shadow: var(--shadow-sm); }
@@ -479,8 +514,28 @@ label { display: block; font-size: .82rem; font-weight: 600; letter-spacing: .02
   .post-list[data-grid="3col"] { grid-template-columns: 1fr; }
   .feature-row { grid-template-columns: 1fr !important; }
   .feat-big { min-height: 300px; }
+  :root[data-theme="magazine"] {
+    .site-header .inner { flex-wrap: nowrap; gap: 10px; }
+    .cat-bar .inner { gap: 6px 16px; padding: 8px 16px; }
+    .layout, .layout[data-container="wide"] { padding: 20px 16px 56px; }
+    .feature-row { gap: 18px; }
+    .feat-col { gap: 14px; }
+    .feat-small:not(.no-img) {
+      display: grid; grid-template-columns: minmax(0, 35%) 1fr; align-items: center; gap: 14px;
+      border-top: 1px solid var(--border); padding-top: 14px;
+    }
+    .feat-small .hcontent { padding: 0; }
+    .feat-small img { border-radius: 8px; }
+    .feat-small h3 { text-wrap: pretty; }
+    .section-head { margin-top: 24px; }
+  }
+  .article th, .article td { font-size: .86rem; padding: 7px 6px; }
 }
 @media (max-width: 560px) {
+  :root[data-theme="magazine"] .cat-bar .inner {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; text-align: center;
+  }
+  :root[data-theme="magazine"] .cat-bar a { white-space: normal; overflow-wrap: anywhere; }
   .site-header nav { width: 100%; justify-content: space-between; }
   .site-header .theme-select { flex: 1; }
   /* 가로 카드도 모바일에선 세로로 */

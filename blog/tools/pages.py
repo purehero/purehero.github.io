@@ -9,7 +9,39 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 
-from build import BLOG, ISLAND_RE, build_blog
+from build import BLOG, ISLAND_RE, build_blog, esc
+
+
+HOME_POSTS_RE = re.compile(r"(<!-- latest-posts -->).*?(<!-- /latest-posts -->)", re.DOTALL)
+TAG_NAMES = {"보안": "Security", "게임": "Games", "웹": "Web", "데이터 분석": "Data analysis",
+             "하우투": "How-to", "팁": "Tips", "개발": "Development", "개인정보": "Privacy"}
+
+
+def render_home(template: str, posts) -> str:
+    """블로그와 동일한 공개 순서로 메인에 최신 글 네 편을 미리 렌더링한다."""
+    rows = []
+    for post in posts[:4]:
+        slug, date = post["slug"], post["date"]
+        tags = post["tags"][:2] or ["Blog"]
+        names = " · ".join(TAG_NAMES.get(tag, tag) for tag in tags)
+        icon = next((symbol for tag, symbol in (("보안", "shield"), ("데이터 분석", "chart"),
+                                               ("웹", "code"), ("AI", "star")) if tag in tags), "notes")
+        title = esc(post["title"])
+        english = esc(post["titleEn"]) or title
+        rows.append(f'''        <a href="./blog/p/{slug}.html" data-post="{slug}">
+          <i><svg aria-hidden="true"><use href="#{icon}"/></svg></i>
+          <small data-en="{esc(names)}">{esc(" · ".join(tags))}</small>
+          <h3 data-en="{english}">{title}</h3>
+          <time datetime="{date}">{date.replace("-", ".")}</time>
+          <svg aria-hidden="true"><use href="#go"/></svg>
+        </a>''')
+    if not rows:
+        rows.append('        <p data-en="No posts yet.">아직 발행된 글이 없습니다.</p>')
+    content = "\n" + "\n".join(rows) + "\n        "
+    result, count = HOME_POSTS_RE.subn(lambda m: m[1] + content + m[2], template)
+    if count != 1:
+        raise ValueError("index.html에 latest-posts 블록이 정확히 하나 있어야 합니다.")
+    return result
 
 
 def redirect_legacy_posts(site: Path, posts):
@@ -31,17 +63,18 @@ def redirect_legacy_posts(site: Path, posts):
         )
 
 
-def copy_static(root: Path, site: Path):
+def copy_static(root: Path, site: Path, posts):
     # 배포 대상만 복사한다. blog/p, index.html, post.html은 원고에서 다시 만든다.
-    for name in ("index.html", "app-ads.txt"):
-        shutil.copyfile(root / name, site / name)
+    home = render_home((root / "index.html").read_text(encoding="utf-8"), posts)
+    (site / "index.html").write_text(home, encoding="utf-8")
+    shutil.copyfile(root / "app-ads.txt", site / "app-ads.txt")
     for name in ("404.html", "CNAME", "robots.txt", "sitemap.xml", "favicon.ico"):
         if (root / name).is_file():
             shutil.copyfile(root / name, site / name)
     ignore = shutil.ignore_patterns(".*", "node_modules", "_network", "tests", "*.md", "__pycache__")
     for name in ("apps", "doc", "site", "video", "blog/assets"):
         shutil.copytree(root / name, site / name, ignore=ignore, symlinks=True)
-    for name in ("auth.js", "common.js", "firebase-config.js", "post.js", "templates.js", "style.css"):
+    for name in ("auth.js", "common.js", "firebase-config.js", "post.js", "templates.js", "theme-init.js", "style.css"):
         shutil.copyfile(root / "blog" / name, site / "blog" / name)
     for file in site.rglob("*"):
         if file.is_symlink():
@@ -142,7 +175,7 @@ def build_site(root: Path, output: Path):
         site = Path(work).resolve() / "pages"
         posts = build_blog(root / "blog", site / "blog")
         redirect_legacy_posts(site, posts)
-        copy_static(root, site)
+        copy_static(root, site, posts)
         admin = site / "site/admin"
         if (admin / "index.html").is_file():
             (admin / "public-policies.json").write_text(

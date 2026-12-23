@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="412" viewBox="0 0 720 412" role="img" aria-labelledby="title desc">
+  <title id="title">클로드 연말 사용 혜택 일정</title>
+  <desc id="desc">한국 시각 기준 2026년 12월 22일 오전 3시 전 가입 요건, 오전 4시 사용량 혜택 시작, 25일 오후 4시 59분 초기화 마감, 2027년 1월 4일 오전 9시 사용량 혜택 종료</desc>
+  <rect width="720" height="412" fill="#fcf6f2"/>
+  <g font-family="system-ui, 'Apple SD Gothic Neo', sans-serif" fill="#372522">
+    <text x="38" y="55" font-size="27" font-weight="700">기한이 서로 다른 두 가지 혜택</text>
+    <text x="676" y="55" text-anchor="end" fill="#765448" font-size="21">한국 시각</text>
+    <path d="M61 121V350" stroke="#d5b6aa" stroke-width="3"/>
+    <rect x="22" y="239" width="676" height="68" rx="13" fill="#7d3327"/>
+    <g fill="#aa4d35">
+      <circle cx="61" cy="119" r="9"/>
+      <circle cx="61" cy="196" r="9"/>
+      <circle cx="61" cy="273" r="10" fill="#ffd0b4"/>
+      <circle cx="61" cy="350" r="9"/>
+    </g>
+    <g font-size="25" font-weight="600" style="font-variant-numeric:tabular-nums">
+      <text x="99" y="128">12월 22일 03:00</text>
+      <text x="99" y="205">12월 22일 04:00</text>
+      <text x="99" y="282" fill="#fff">12월 25일 16:59</text>
+      <text x="99" y="359">1월 4일 09:00</text>
+    </g>
+    <g font-size="24">
+      <text x="351" y="128">대상 판정 기준 시각</text>
+      <text x="351" y="205">사용량 절반 차감 시작</text>
+      <text x="351" y="282" fill="#fff" font-weight="700">1회 초기화 사용 마감</text>
+      <text x="351" y="359">평소 차감률로 복귀</text>
+    </g>
+  </g>
+</svg>
