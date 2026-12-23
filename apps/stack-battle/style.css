@@ -74,6 +74,8 @@ dialog::backdrop {background:#050914bb;backdrop-filter:blur(8px)}
 dialog[open] {animation:open .2s ease-out}
 @keyframes open {from{opacity:0;transform:translateY(10px) scale(.99)}}
 .modal-head {justify-content:space-between;gap:12px;margin-bottom:19px}
+#modalTitle:focus {outline:none}
+#waitTime {font-variant-numeric:tabular-nums}
 h2 {font-size:25px;letter-spacing:-.04em;font-weight:800}
 h3 {font-size:16px;letter-spacing:-.02em}
 .modal-head .tool {min-width:34px;height:34px;padding:0;border-radius:50%}

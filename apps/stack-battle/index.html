@@ -7,8 +7,8 @@
   <meta name="description" content="스택 배틀은 줄을 지워 상대에게 공격을 보내는 블록 퍼즐입니다. 미션 30개, 무한 모드, 컴퓨터 대전과 웹·Android 간 온라인 대전을 지원합니다.">
   <title>StackBattle · 스택 배틀</title>
   <link rel="icon" href="./assets/icon.png">
-  <link rel="stylesheet" href="./style.css?v=20261219-3">
-  <script type="module" src="./app.mjs?v=20261223-1"></script>
+  <link rel="stylesheet" href="./style.css?v=20261223-2">
+  <script type="module" src="./app.mjs?v=20261223-2"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -113,7 +113,7 @@
   </div>
   <dialog id="modal" aria-labelledby="modalTitle">
     <div class="modal-head">
-      <h2 id="modalTitle"></h2>
+      <h2 id="modalTitle" tabindex="-1"></h2>
       <button class="tool" id="closeButton" data-label="close"><svg><use href="#close"/></svg></button>
     </div>
     <div id="content"></div>

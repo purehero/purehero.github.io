@@ -73,6 +73,7 @@ for (const legacy of [true,false]) {
     assert.deepEqual(sent,['query',legacy?'challenge':'challenge Tester',ticket]);
     assert.equal(dials.length,0);
     const host=events.find(e=>e.kind==='host');
+    assert.equal(dir.legacyPeer,legacy);
     assert.equal(host.name,'Rival');
     assert.equal(host.confirmed,true);
     assert.deepEqual(events.slice(-2).map(e=>e.data),['format3','clock180']);
@@ -242,6 +243,106 @@ test('a deliberate exit or a legacy client disconnect never triggers a second ma
   pipe.done();
   assert.deepEqual(kinds(),['guest','disconnected']);
   assert.equal(dir.recovery,null);
+});
+
+test('an idle legacy stream stays available and a heartbeat resumes it without another invitation',async t=>{
+  const {dir,kinds,dials}=lobby(t,{legacy:true});
+  await dir.request(remote);
+  const original=dir.session;
+  const start=dir.lastRead;
+  dir.checkActivity(start+4499);
+  assert.equal(dir.stalled,false);
+  dir.checkActivity(start+4500);
+  dir.checkActivity(start+30000);
+  assert.equal(dir.session,original);
+  assert.equal(dir.busy,true);
+  assert.equal(kinds().filter(k=>k==='reconnecting').length,1);
+  original.next('ping');
+  assert.equal(dir.stalled,false);
+  assert.equal(kinds().at(-1),'responsive');
+  assert.equal(dials.length,0);
+  original.done();
+  assert.equal(kinds().at(-1),'disconnected');
+  assert.equal(dir.busy,true);
+  assert.equal(dir.recovery,null);
+});
+
+test('one-way silence asks a capable peer to pause without echoing the same wait signal',t=>{
+  const {dir,connection,kinds}=lobby(t);
+  const pipe={stream:new EventTarget(),close(){}};
+  dir.play(pipe,connection(),'guest','Host');
+  pipe.next('resume:'+'12'.repeat(16));
+  pipe.next('wait');
+  pipe.next('wait');
+  assert.equal(dir.checkActivity(dir.lastRead+1500),undefined);
+  assert.deepEqual(kinds(),['guest','reconnecting']);
+  pipe.next('ping');
+  assert.equal(kinds().at(-1),'responsive');
+  assert.equal(dir.checkActivity(dir.lastRead+4500),'wait');
+  assert.equal(dir.checkActivity(dir.lastRead+7500),'wait');
+  assert.equal(kinds().at(-1),'reconnecting');
+  dir.checkActivity(dir.lastRead+12500);
+  assert.ok(dir.recovery);
+  assert.equal(dir.session,null);
+  assert.equal(kinds().filter(k=>k==='reconnecting').length,2);
+});
+
+test('silent web game retries a failed dial and uses a shorter relay without a second challenge',async t=>{
+  const {dir,connection,record,sent,kinds}=lobby(t);
+  record.conn.newStream=async()=>new Stream(data=>{
+    sent.push(data);
+    if (data==='challenge Tester') return ticket+' Rival';
+    if (data===ticket) return 'accepted';
+  });
+  await dir.request(remote);
+  dir.enableRecovery(()=>155);
+  const original=dir.session,key=dir.resumeKey;
+  let attempts=0;
+  const next=connection({limits:{seconds:115},async newStream(){
+    return new Stream(data=>{sent.push(data);return 'resumed';});
+  }});
+  dir.node.dial=async()=>{
+    if (++attempts===1) throw new Error('temporarily offline');
+    return next;
+  };
+  const restored=new Promise(resolve=>{
+    const emit=dir.emit;
+    dir.emit=e=>{emit(e);if (e.kind==='restored') resolve();};
+  });
+  dir.checkActivity(dir.lastRead+12500);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(dir.session,null);
+  assert.equal(dir.busy,true);
+  assert.equal(attempts,1);
+  original.next('quit');original.done();
+  await restored;
+  assert.equal(attempts,2);
+  assert.equal(dir.connection,next);
+  assert.deepEqual(kinds().slice(-2),['reconnecting','restored']);
+  assert.deepEqual(sent,['challenge Tester',ticket,key,key]);
+  assert.equal(dir.recovery,null);
+});
+
+test('leaving during recovery cancels pending dials and ignores a late successful reply',async t=>{
+  const {dir,connection,kinds}=lobby(t);
+  await dir.request(remote);
+  dir.enableRecovery(()=>80);
+  let finish,signal,closed=false;
+  dir.hostStream=(id,record,token,abort)=>{
+    signal=abort;
+    return new Promise(resolve=>{finish=resolve;});
+  };
+  dir.session.done();
+  assert.equal(kinds().at(-1),'reconnecting');
+  dir.lobby();
+  assert.equal(signal.aborted,true);
+  finish({pipe:{close(){closed=true;}},conn:connection(),pending:[]});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(closed,true);
+  assert.equal(dir.busy,false);
+  assert.equal(dir.resumeKey,null);
+  assert.equal(dir.session,null);
+  assert.equal(kinds().at(-1),'lobby_ready');
 });
 
 test('two unresponsive WebRTC candidates leave time for a fresh recovery dial',async t=>{

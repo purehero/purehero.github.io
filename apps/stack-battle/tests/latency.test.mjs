@@ -187,3 +187,115 @@ test('a route change freezes the clock and resends both boards before play conti
   assert.ok(guest.input('drop'));advance(300);
   assert.deepEqual(guest.view().you.board,host.view().opponent.board);
 });
+
+test('practice during multiple outages stays separate from both boards and online results',()=>{
+  const {host,guest,advance,receipts}=network(140);
+  let keys=0;
+  host.link.enableRecovery=()=>keys++;
+  host.input('drop');guest.input('drop');advance(400);
+  for (let i=0;i<2;i++) {
+    const before=structuredClone(host.view());
+    assert.equal(host.practice(),null);
+    for (const player of [host,guest]) {
+      player.event({kind:'reconnecting'});
+      const run=player.practice();
+      assert.deepEqual(run.view().board,player.view().you.board);
+      assert.deepEqual(run.view().piece,player.view().you.piece);
+      assert.ok(run.act('drop'));
+      assert.equal(player.input('left'),false);
+    }
+    advance(31000);
+    assert.deepEqual(host.view(),before);
+    guest.event({kind:'restored',data:'direct'});
+    assert.equal(guest.input('drop'),false);
+    guest.event({kind:'state',data:'broken'});
+    assert.notEqual(guest.pausedAt,null);
+    host.event({kind:'restored',data:'direct'});
+    advance(220);
+    assert.equal(guest.pausedAt,null);
+    assert.equal(guest.practice(),null);
+    assert.equal(host.match.round,1);
+    assert.deepEqual(guest.view().you.board,before.opponent.board);
+    assert.deepEqual(guest.view().opponent.board,before.you.board);
+    assert.equal(keys,i+1);
+  }
+  assert.deepEqual(receipts,[]);
+});
+
+test('a lost legacy connection allows solo practice and cannot create a win or loss',()=>{
+  let now=10000;
+  const notices=[],results=[];
+  const host=new Online(e=>notices.push(e.kind),s=>results.push(s),()=>now);
+  host.link={send:()=>true,seconds:100,lobby(){}};
+  host.event({kind:'host',name:'PC',confirmed:true});
+  host.command('format3');
+  host.update(now+=3100);
+  host.input('drop');
+  const before=structuredClone(host.view());
+  host.event({kind:'disconnected'});
+  host.event({kind:'disconnected'});
+  const solo=host.practice();
+  while (!solo.ended) {solo.act('drop');solo.tick(1);}
+  host.update(now+=180000);
+  assert.deepEqual(host.view(),before);
+  assert.deepEqual(notices,['host','disconnected']);
+  assert.deepEqual(results,[]);
+  host.lobby();
+  assert.equal(host.practice(),null);
+});
+
+test('a limited PC bot link coalesces excess updates but never delays the final result',()=>{
+  let now=10000;
+  const frames=[];
+  const host=new Online(()=>{},()=>{},()=>now);
+  host.link={legacyPeer:true,bytes:125000,seconds:115,send:data=>{frames.push(JSON.parse(data));return true;}};
+  host.event({kind:'host',name:'PC',confirmed:true,data:'relay',seconds:115});
+  host.command('format3');
+  host.update(now+=3100);
+  const n=frames.length;
+  host.command('left');
+  assert.equal(frames.length,n+1);
+  host.link.bytes-=5000;
+  host.command('right');
+  host.command('drop');
+  assert.equal(frames.length,n+1);
+  assert.equal(host.match.players[1].placed,1);
+  host.update(now+=610);
+  assert.equal(frames.length,n+2);
+  assert.equal(frames.at(-1).data[6][1].length,8);
+  host.link.bytes=1000;
+  host.match.remaining=.01;
+  host.update(now+=25);
+  assert.equal(frames.length,n+3);
+  assert.equal(frames.at(-1).data[0],4);
+});
+
+test('a guest practices from the last confirmed piece without applying unacknowledged drops',()=>{
+  const {guest,host,receipts}=network(350);
+  const confirmed=structuredClone(host.view(1).you);
+  assert.ok(guest.input('drop'));
+  assert.notDeepEqual(guest.view().you.board,confirmed.board);
+  guest.event({kind:'reconnecting'});
+  const practice=guest.practice();
+  assert.deepEqual(practice.board,confirmed.board);
+  assert.deepEqual(practice.cells(),confirmed.piece);
+  assert.deepEqual(practice.view().next,confirmed.next);
+  assert.deepEqual(receipts,[]);
+});
+
+test('completed rounds never enter practice or erase an upcoming rematch key',()=>{
+  const {host,guest,advance,receipts}=network();
+  host.match.remaining=.01;
+  advance(400);
+  assert.equal(receipts.length,2);
+  guest.link.resumeKey='next-round';
+  guest.link.clearRecovery=()=>{guest.link.resumeKey=null;};
+  advance(700);
+  assert.equal(guest.link.resumeKey,'next-round');
+  for (const player of [host,guest]) {
+    player.event({kind:'reconnecting'});
+    assert.ok(player.dead);
+    assert.equal(player.practice(),null);
+  }
+  assert.equal(receipts.length,2);
+});

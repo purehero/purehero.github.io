@@ -1,6 +1,6 @@
 // The Android Stack Relay host starts with JSON. Peers can negotiate packed
 // boards (format2) and acknowledged board revisions + a precise clock (format3).
-import { W, H, SECONDS } from './game.mjs?v=20261219-2';
+import { W, H, SECONDS } from './game.mjs?v=20261223-2';
 const phases = ['lobby','countdown','play','finishing','result'];
 export const terminal = phase => phase==='finishing' || phase==='result';
 const int = (n,lo,hi) => Number.isInteger(n) && n>=lo && n<=hi;

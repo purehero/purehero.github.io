@@ -7,6 +7,44 @@ const snapshot=object=>structuredClone(object);
 const zeros=()=>Array(W).fill(0);
 const cells=(board,n)=>board.flat().filter(v=>v===n).length;
 
+test('practice copies the current piece, visible queue and gray blocks without touching the match',()=>{
+  const match=new Match(1,90,985);
+  const [source,opponent]=match.players;
+  source.act('drop');
+  source.act('left');source.act('rotate');source.act('down');
+  source.board[15][9]=9;
+  source.score=620;source.lines=3;source.combo=2;
+  source.incoming.push(3,8);
+  const before=snapshot(match.view());
+  const practice=Run.practice(before.you,source.lines,source.combo);
+  assert.deepEqual(practice.view().board,source.board);
+  assert.deepEqual(practice.cells(),source.cells());
+  assert.deepEqual(practice.view().next,source.view().next);
+  assert.deepEqual([practice.score,practice.lines,practice.combo],[620,3,2]);
+  assert.deepEqual(practice.incoming,[]);
+  assert.equal(practice.attack,null);
+  practice.act('drop');
+  assert.notDeepEqual(practice.board,source.board);
+  assert.deepEqual(match.view(),before);
+  assert.deepEqual(opponent.incoming,[]);
+});
+
+test('practice during a line clear uses the settled board once and rejects invalid poses',()=>{
+  const source=new Run(-1,22);
+  source.board[15].fill(3);
+  source.board[14][0]=9;
+  source.clear([15]);
+  const view=source.view();
+  const practice=Run.practice(view,source.lines);
+  assert.deepEqual(practice.board,source.board);
+  assert.equal(practice.board[15][0],9);
+  assert.equal(practice.score,120);
+  assert.equal(practice.lines,1);
+  assert.equal(view.board[15][0],3);
+  assert.equal(Run.practice({...view,tile:0}),null);
+  assert.equal(Run.practice({...view,clear:undefined,piece:[[1,1]]}),null);
+});
+
 test('all native missions include targets, a finite queue and both locales',()=>{
   assert.equal(missions.length,30);
   for (const [i,level] of missions.entries()) {
@@ -101,6 +139,9 @@ test('incoming first cancels attacks, gray lines give points only',()=>{
   verticalClear(a,3);
   assert.equal(a.cancelled,2);assert.equal(a.sent,1);
   assert.equal(b.incoming.length,1);
+  // Keep the new gap away from the vertical piece in column 5. A fragment
+  // falling through that gap would clear the incoming line a second time.
+  b.incoming[0]=2;
   verticalClear(b,1,9);
   assert.equal(b.sent,0);assert.equal(b.cancelled,0);
   assert.equal(a.incoming.length,0);
@@ -135,7 +176,12 @@ test('the clock, top-out and finishing animation resolve authoritatively',()=>{
   for(let i=0;i<18;i++) other.act(1,'drop');
   assert.equal(other.winner,0);assert.equal(other.phase,'result');
 });
-test('all three CPU levels make legal moves and score against an idle player',()=>{
+test('all three CPU levels make legal moves and score against an idle player',t=>{
+  // Match seeds cover the pieces. Seed easy-mode mistakes and gaps too.
+  const random=Math.random;
+  t.after(()=>{Math.random=random;});
+  let seed=1066;
+  Math.random=()=>((seed=(1664525*seed+1013904223)>>>0)/4294967296);
   for(const level of ['easy','normal','hard']){
     const m=new Match(1,180,43210),bot=new Computer(level);
     for(let i=0;i<11000 && m.phase!=='result';i++) {m.tick(1/60);bot.tick(m,1/60);}

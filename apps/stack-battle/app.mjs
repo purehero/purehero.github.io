@@ -1,10 +1,10 @@
-import {Run,Match,Computer} from './game.mjs?v=20261219-2';
+import {Run,Match,Computer} from './game.mjs?v=20261223-2';
 import {missions} from './missions.mjs';
-import {translate} from './i18n.mjs?v=20261219-3';
-import {hero,boardRenderer,nextRenderer} from './renderer.mjs?v=20261219-2';
-import {isLAN} from './discovery.mjs?v=20261223-1';
-import {Online} from './online.mjs?v=20261223-1';
-import {terminal} from './wire.mjs?v=20261219-2';
+import {translate} from './i18n.mjs?v=20261223-2';
+import {hero,boardRenderer,nextRenderer} from './renderer.mjs?v=20261223-2';
+import {isLAN} from './discovery.mjs?v=20261223-2';
+import {Online} from './online.mjs?v=20261223-2';
+import {terminal} from './wire.mjs?v=20261223-2';
 
 const $=id=>document.getElementById(id);
 const modal=$('modal'), content=$('content');
@@ -81,10 +81,11 @@ const add=(...children)=>content.append(...children);
 const text=(key,values)=>element('p',t(key,values));
 const heading=key=>element('h3',t(key));
 const total=record=>t('wins',{w:record.wins,l:record.losses});
-let game=null,online=null,popup='',onCancel=null;
+let game=null,online=null,popup='',onCancel=null,touch=null;
 const held=new Map();
 function releaseAll() {
   held.clear();
+  touch=null;
   document.querySelectorAll('.pressed').forEach(el=>el.classList.remove('pressed'));
 }
 function closeModal() {
@@ -99,7 +100,7 @@ function dialog(type,title,back=closeModal) {
   show('closeButton',Boolean(back));
   if (!modal.open) modal.showModal();
   modal.scrollTop=0;
-  $('closeButton').focus({preventScroll:true});
+  $(back?'closeButton':'modalTitle').focus({preventScroll:true});
 }
 function controls() {
   const el=element('div','','help-list');
@@ -123,7 +124,7 @@ function help() {
   const keys=[heading('keyboard'),box(controls())],touch=[heading('touch'),text('howTouch')];
   const useTouch=matchMedia('(pointer: coarse)').matches;
   add(...(useTouch?touch:keys),heading('basics'),text('howSolo'),scores,heading('missions'),text('missionTip'),
-    heading('battleRules'),text('matchGoal'),text('howBattle'),heading('online'),text('settled'),text('timing'),
+    heading('battleRules'),text('matchGoal'),text('howBattle'),heading('online'),text('settled'),text('timing'),text('connectionHelp'),
     ...(useTouch?keys:touch),license);
 }
 function records() {
@@ -193,7 +194,7 @@ updateLanguage();
 drawArt();
 
 function saveSolo() {
-  if (!game?.solo) return;
+  if (!game?.solo || game.practice) return;
   const data=game.solo.save();
   saved=Run.restore(data);
   save('save',data);
@@ -215,13 +216,14 @@ function record(mode,score,outcome,mission=-1) {
 }
 const outcome=(state,seat)=>state.winner<0?'draw':state.winner===seat?'resultWin':'resultLoss';
 function startGame(options) {
+  releaseAll();
   closeModal();
   game={...options,last:performance.now(),lastScore:0,round:0,paused:false,finished:false,played:0};
   document.body.classList.add('playing');
   show('home',false);show('play',true);
   show('rivalBox',!game.solo);show('objective',!!game.solo);
   put('modeTitle',game.title);
-  show('latency',Boolean(game.net));
+  show('latency',Boolean(game.net||game.practice));
   put('latency','');
   put('rival',game.rival||'');
   const key=game.net?'leave':'pause';
@@ -231,8 +233,8 @@ function startGame(options) {
   $('keys').replaceChildren(controls());
   if (game.solo) {
     const mission=game.solo.mission>=0;
-    put('goalLabel',t(mission?'targets':'best'));
-    put('goalTip',t(mission?'missionTip':'endlessTip'));
+    put('goalLabel',t(game.practice?'practicePoints':mission?'targets':'best'));
+    put('goalTip',t(game.practice?'practiceNote':mission?'missionTip':'endlessTip'));
     put('extraTitle',t(mission?'pieces':'level'));
     saveSolo();
   } else put('extraTitle',t('incoming'));
@@ -249,6 +251,32 @@ function startSolo(run) {
 }
 function startCPU(level) {
   startGame({match:new Match(),bot:new Computer(level),level,title:t('cpu'),rival:'CPU · '+t(level)});
+}
+function startPractice(solo) {
+  if (solo && online?.pausedAt!=null) startGame({practice:true,solo,initialScore:solo.score,title:t('practice')});
+}
+function connectionDialog() {
+  const waiting=!online.dead, type=waiting?'reconnecting':'lost';
+  if (popup===type) return;
+  const practice=online.practice();
+  // Keep focus off action buttons so a hard drop cannot dismiss the pause.
+  dialog(type,t(waiting?'reconnecting':'disconnected'),null);
+  if (waiting) {
+    const status=element('div',t('waitTime',{n:time(0)}),'status');
+    status.id='waitTime';
+    add(status,text('waitingTip'));
+  } else add(text('interrupted'));
+  if (practice) {
+    add(button(t(waiting?'tryPractice':'continueAlone'),()=>startPractice(practice),'primary'),
+      text(waiting?'practiceWhileWaiting':'practiceNote'));
+  }
+  add(button(t('lobby'),backToLobby,practice?'secondary':'primary'));
+  if (!waiting) add(button(t('home'),goHome));
+}
+function practiceOptions() {
+  const info=text(online.dead?'practiceNote':'practiceWhileWaiting');
+  info.id='practiceInfo';
+  add(info,button(t('lobby'),backToLobby),button(t('home'),goHome));
 }
 function goHome() {
   saveSolo();
@@ -278,12 +306,22 @@ function pause() {
   game.paused=true;
   saveSolo();
   dialog('pause',t('paused'),resume);
+  if (game.practice) {
+    add(button(t('resume'),resume,'primary'));
+    return practiceOptions();
+  }
   if (game.solo) add(text('autoSave'));
   add(button(t('resume'),resume,'primary'),button(t('restart'),()=>game.solo?
     startSolo(new Run(game.solo.mission)):startCPU(game.level)),button(t('home'),goHome));
 }
 function soloResult(run) {
   game.finished=true;
+  if (game.practice) {
+    dialog('practiceResult',t('practiceOver'),null);
+    add(box(line(t('score'),format(run.score)),line(t('practicePoints'),format(run.score-game.initialScore))),
+      button(t('retryGame'),()=>startPractice(online.practice()),'primary'));
+    return practiceOptions();
+  }
   const mission=run.mission>=0;
   const result=mission?(run.won?'complete':'failed'):'over';
   record(mission?'mission':'endless',run.score,mission?result:'',run.mission);
@@ -297,21 +335,20 @@ function soloResult(run) {
 }
 function battleResult(s) {
   const disconnected=game.net&&online.dead, seat=game.net?online.seat:0;
-  const interrupted=s?.interrupted||!terminal(s?.phase);
+  if (game.net && (s?.interrupted||!terminal(s?.phase))) return connectionDialog();
   const confirmed=!game.net || online.confirmed;
-  const signature=[s?.round,interrupted,disconnected,confirmed,s?.ready,online?.replay,online?.canReplay].join(':');
+  const signature=[s.round,disconnected,confirmed,s.ready,online?.replay,online?.canReplay].join(':');
   if (game.resultKey===signature) return;
   game.resultKey=signature;
-  const result=interrupted?'disconnected':outcome(s,seat);
+  const result=outcome(s,seat);
   if (!game.finished && !game.net) record('cpu',s.you.score,result);
   game.finished=true;
   dialog('result',t(result),goHome);
-  if (s) add(box(line(t('me'),format(s.you.score)),line(game.rival,format(s.opponent.score))));
-  if (interrupted) add(text('interrupted'));
+  add(box(line(t('me'),format(s.you.score)),line(game.rival,format(s.opponent.score))));
   if (game.net) {
-    if (!interrupted && !confirmed) add(text(disconnected?'unconfirmed':'confirming'));
-    if (disconnected && !interrupted && confirmed) add(text('disconnected'));
-    if (!interrupted && online.canReplay) {
+    if (!confirmed) add(text(disconnected?'unconfirmed':'confirming'));
+    if (disconnected && confirmed) add(text('disconnected'));
+    if (online.canReplay) {
       if (!seat && s.ready) add(text('ready'));
       const btn=button(t(online.replay?'waiting':'rematch'),()=>online.rematch(),'primary');
       btn.disabled=online.replay;
@@ -339,6 +376,10 @@ function draw(dt,now) {
   } else online.update(now);
   const s=stateNow(now);
   if (game.net && online.dead) {battleResult(s);return;}
+  if (popup==='reconnecting') {
+    put('waitTime',t('waitTime',{n:time(Math.max(0,Math.floor((now-online.pausedAt)/1000)))}));
+    return;
+  }
   if (!s) {
     show('countdown',true);put('countdown','···');
     put('timer','--:--');put('score','0');put('rivalScore','0');
@@ -347,14 +388,16 @@ function draw(dt,now) {
   if (game.round!==s.round) {
     if (game.finished) closeModal();
     game.round=s.round;
-    game.finished=false;game.resultKey=null;game.lastScore=0;game.count=0;
+    game.finished=false;game.resultKey=null;game.lastScore=s.you.score;game.count=0;
     game.maxTime=undefined;
   }
   if (game.net) {
     const rtt=online.link.rtt;
-    const reconnecting=online.pausedAt!=null;
-    put('latency',reconnecting?t('reconnecting'):t(online.path)+(rtt!=null?' · '+Math.max(1,rtt)+' ms':''));
-    $('latency').classList.toggle('slow',reconnecting||rtt>180);
+    put('latency',t(online.path)+(rtt!=null?' · '+Math.max(1,rtt)+' ms':''));
+    $('latency').classList.toggle('slow',rtt>180);
+  } else if (game.practice) {
+    put('latency',t(online.dead?'unranked':'reconnecting'));
+    $('latency').classList.toggle('slow',!online.dead);
   }
   const mine=s.you, solo=game.solo;
   const remaining=Math.ceil(s.remaining);
@@ -364,7 +407,7 @@ function draw(dt,now) {
   put('lines',solo?.lines??game.match?.players[0].lines??online?.match?.players[0].lines??s.lines?.[1]??'');
   if (solo) {
     const mission=solo.mission>=0;
-    put('goalValue',mission?solo.targets:format(Math.max(profile.best,mine.score)));
+    put('goalValue',game.practice?'+'+format(mine.score-game.initialScore):mission?solo.targets:format(Math.max(profile.best,mine.score)));
     put('extra',mission?solo.queue.length+(solo.ended?0:1):1+Math.min(36,solo.lines));
     put('timer',time(Math.floor(game.played)));
   } else {
@@ -443,7 +486,6 @@ for (const b of document.querySelectorAll('[data-action]')) {
   b.onclick=e=>{if (e.detail===0) act(b.dataset.action);};
   b.oncontextmenu=e=>e.preventDefault();
 }
-let touch=null;
 const board=$('board');
 board.onpointerdown=e=>{
   if (touch || e.button!==0) return;
@@ -473,7 +515,7 @@ board.onpointerup=e=>{
 };
 board.onlostpointercapture=board.onpointercancel=()=>{touch=null;};
 function blurGame() {
-  releaseAll();touch=null;
+  releaseAll();
   if (game && !game.net && !game.paused && !game.finished) pause();
 }
 window.addEventListener('blur',blurGame);
@@ -625,12 +667,29 @@ function onNetwork(event) {
       lobby.statusUntil=performance.now()+4500;
       if (popup==='invite') lobbyView();
       break;
+    case 'reconnecting':
+      if (game?.net) connectionDialog();
+      return;
+    case 'restored':
+      if (popup==='reconnecting') closeModal();
+      if (game?.practice) startGame({net:true,title:t('online'),rival:online.name});
+      if (game?.net) {
+        releaseAll();
+        put('notice',t('reconnected'));
+        game.noticeUntil=performance.now()+1400;
+      }
+      return;
     case 'host':case 'guest':
       lobby.pending=false;
       startGame({net:true,title:t('online'),rival:online.name});
       return;
     case 'disconnected':
       if (game?.net) battleResult(online.view());
+      if (game?.practice) {
+        put('latency',t('unranked'));
+        $('latency').classList.remove('slow');
+        if ($('practiceInfo')) put('practiceInfo',t('practiceNote'));
+      }
       return;
     case 'lobby_ready':
       lobby.pending=false;

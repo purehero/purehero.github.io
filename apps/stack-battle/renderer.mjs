@@ -1,4 +1,4 @@
-import {shapes,W,H} from './game.mjs?v=20261219-2';
+import {shapes,W,H} from './game.mjs?v=20261223-2';
 
 // Top, lit face, shadow face and bevel colors.
 const palette=[

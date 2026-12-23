@@ -240,6 +240,25 @@ export class Run {
     return view;
   }
 
+  // Practice on a copy of the confirmed board. Only the two visible next
+  // pieces carry over, so practice cannot reveal a live match's future bag.
+  static practice(view,lines=0,combo=0) {
+    if (!view?.tile) return null;
+    const run=new Run();
+    run.board=copy(view.clear?.board??view.board);
+    run.active=view.tile-1;
+    if (view.clear) removeRows(run.board,fullRows(run.board));
+    else if (!readPose(run,view.piece)) return null;
+    if (!run.fits(run.x,run.y)) return null;
+    run.score=view.score;
+    run.lines=lines;
+    run.combo=combo;
+    run.queue=view.next.slice();
+    run.bag=[];
+    run.fillQueue();
+    return run;
+  }
+
   // Solo saves use the post-clear board. No network or animation state is restored.
   save() {
     if (this.ended || this.attack) return null;
@@ -412,21 +431,24 @@ export class Computer {
   }
 }
 
-// Recover a pose from the ordered cells in an Android snapshot. Only the
-// visible piece moves speculatively. Scores, attacks and results belong to
-// the host, even during a high-latency drop.
-export function projectInput(view,action) {
-  if (!view?.tile || view.clear || view.piece.length!==4) return null;
-  const id=view.tile-1;
-  const run=Object.create(Run.prototype);
-  Object.assign(run,{board:view.board,active:id,effects:[]});
-  const pose=rotations[id].findIndex(cells=>{
-    run.x=view.piece[0][0]-cells[0][0];
-    run.y=view.piece[0][1]-cells[0][1];
-    return cells.every(([x,y],i)=>run.x+x===view.piece[i][0]&&run.y+y===view.piece[i][1]);
+// Recover a pose from the ordered cells in a network snapshot.
+function readPose(run,piece) {
+  if (piece.length!==4) return false;
+  run.r=rotations[run.active].findIndex(cells=>{
+    run.x=piece[0][0]-cells[0][0];
+    run.y=piece[0][1]-cells[0][1];
+    return cells.every(([x,y],i)=>run.x+x===piece[i][0]&&run.y+y===piece[i][1]);
   });
-  if (pose<0) return null;
-  run.r=pose;
+  return run.r>=0;
+}
+
+// Only the visible piece moves speculatively. Scores, attacks and results
+// belong to the host, even during a high-latency drop.
+export function projectInput(view,action) {
+  if (!view?.tile || view.clear) return null;
+  const run=Object.create(Run.prototype);
+  Object.assign(run,{board:view.board,active:view.tile-1,effects:[]});
+  if (!readPose(run,view.piece)) return null;
   if (action==='drop') {
     const board=copy(view.board);
     for (const [x,y] of run.cells(run.ghost())) {

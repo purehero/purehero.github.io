@@ -295,9 +295,9 @@ export class Directory {
     this.session=pipe;
     old?.close();
     this.connection=conn;
+    this.stalled=false;
     if (role==='guest') pipe.next=data=>{
-      if (this.session!==pipe || data==='ping') return;
-      if (data==='quit') {this.resumeKey=null;return;}
+      if (data==='ping') return;
       if (!this.resumeKey && /^resume:[0-9a-f]{32}$/.test(data)) {this.resumeKey=data;return;}
       this.emit({kind:'state',data});
     };
@@ -307,17 +307,61 @@ export class Directory {
     this.testLatency();
     clearInterval(this.monitor);
     this.monitor=setInterval(()=>this.testLatency(),15000);
-    pipe.stream.addEventListener('message',()=>{if (this.session===pipe) this.lastRead=performance.now();});
-    pipe.done=()=>{
-      if (this.session===pipe && !this.closed) {
-        this.session=null;
-        clearInterval(this.monitor);
-        if (this.resumeKey) this.recover();
-        else this.emit({kind:'disconnected'});
+    const receive=pipe.next;
+    pipe.next=data=>{
+      if (this.session!==pipe || this.closed) return;
+      if (data==='quit') {
+        this.clearRecovery();
+        this.detach(pipe);
+        return;
       }
+      this.lastRead=performance.now();
+      // Silence may affect just one direction. Tell the receiving peer to
+      // pause too, while still letting its normal heartbeat travel back.
+      if (data==='wait' && this.resumeKey) {
+        this.pause();
+        return;
+      }
+      if (this.stalled) {
+        this.stalled=false;
+        this.emit({kind:'responsive'});
+      }
+      receive(data);
     };
+    pipe.done=()=>this.detach(pipe);
     this.emit({kind:resumed?'restored':role,peer:conn.remotePeer.toString(),name,confirmed:true,
       data:conn.limits?'relay':'direct',seconds:conn.limits?.seconds});
+  }
+  pause() {
+    if (this.stalled) return;
+    this.stalled=true;
+    this.emit({kind:'reconnecting'});
+  }
+  // A missing heartbeat need not mean the stream is gone. Keep it open
+  // for older peers that cannot attach a replacement to the same game.
+  checkActivity(now,finished=false) {
+    if (!this.session) return;
+    const idle=now-this.lastRead;
+    if (finished) {
+      if (idle>=12500) {
+        this.clearRecovery();
+        this.detach(this.session);
+      }
+      return;
+    }
+    if (idle<4500) return;
+    this.pause();
+    if (!this.resumeKey) return;
+    if (idle>=12500) this.detach(this.session);
+    else return 'wait';
+  }
+  detach(pipe) {
+    if (this.closed || this.session!==pipe) return;
+    this.session=null;
+    clearInterval(this.monitor);
+    pipe.close();
+    if (this.resumeKey) this.recover();
+    else this.emit({kind:'disconnected'});
   }
   // Only peers that agreed to format5 can switch streams mid-round. The
   // recovery key is separate from the original one-use invitation ticket.
@@ -331,27 +375,38 @@ export class Directory {
     this.recovery?.abort();
     this.recovery=this.resumeKey=this.remaining=null;
   }
-  async recover() {
+  recover() {
     const stop=new AbortController();
     this.recovery=stop;
-    const fail=()=>{
-      if (this.recovery!==stop) return;
-      this.clearRecovery();
-      this.emit({kind:'disconnected'});
-    };
-    this.recoveryTimer=setTimeout(fail,7500);
-    this.emit({kind:'reconnecting'});
+    this.pause();
+    if (stop.signal.aborted) return;
     if (this.role!=='host') return;
     const id=this.connection.remotePeer.toString();
     const record=this.records.get(id);
-    if (!record || !this.remaining) return fail();
-    try {
-      const minimum=Math.ceil(this.remaining())+7;
-      const joined=await this.hostStream(id,record,this.resumeKey,stop.signal,minimum);
+    if (!record || !this.remaining) {
+      this.clearRecovery();
+      this.emit({kind:'disconnected'});
+      return;
+    }
+    // One dial at a time, only to the original peer. A shorter relay can
+    // bridge part of a long match because each restore issues a new key.
+    let delay=1000;
+    const attempt=async()=>{
+      if (stop.signal.aborted) return;
+      const minimum=Math.min(98,Math.ceil(this.remaining())+7);
+      let joined;
+      try {joined=await this.hostStream(id,record,this.resumeKey,stop.signal,minimum);}
+      catch {
+        if (stop.signal.aborted) return;
+        this.recoveryTimer=setTimeout(attempt,delay);
+        delay=Math.min(15000,delay*2);
+        return;
+      }
       if (stop.signal.aborted) {joined.pipe.close();return;}
       this.play(joined.pipe,joined.conn,'host',null,true);
       for (const data of joined.pending) this.emit({kind:'command',data});
-    } catch {fail();}
+    };
+    attempt();
   }
   async measure(conn,options) {
     // Measure the actual match transport (the same peer can have multiple
@@ -623,7 +678,6 @@ export class Directory {
     let count=0,windowStart=performance.now();
     const joined=await this.handshake(id,record,game,token,signal,pipe=>{
       pipe.next=data=>{
-        if (data==='quit' && this.session===pipe) {this.resumeKey=null;return;}
         if (data==='ping'||data.length>32||this.closed) return;
         if (performance.now()-windowStart>=1000) {windowStart=performance.now();count=0;}
         if (++count>45) return;
@@ -683,6 +737,7 @@ export class Directory {
       const joined=await this.hostStream(id,record,ticket[1],joinSignal,98);
       if (signal.aborted) {joined.pipe.close();return;}
       this.outgoing=null;
+      this.legacyPeer=invitation.pipe.stream.protocol===legacyChallenge;
       this.play(joined.pipe,joined.conn,'host',clean(ticket[2]||'')||record.name);
       for (const data of joined.pending) this.emit({kind:'command',data});
     } catch {
@@ -701,6 +756,7 @@ export class Directory {
   get congested() {return (this.session?.stream.writeBufferLength??0)>2048;}
   send(data) {return this.session?.send(data)??false;}
   get seconds() {return this.connection?.limits?.seconds??Infinity;}
+  get bytes() {return Number(this.connection?.limits?.bytes??Infinity);}
   lobby(record) {
     if (record) this.record=record;
     const match=this.session;
