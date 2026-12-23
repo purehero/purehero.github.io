@@ -147,7 +147,7 @@
     if (filter !== 'all') one('#projects').scrollIntoView({block: 'start'})
   }
   window.addEventListener('hashchange', followHash)
-  for (const link of all('nav a, .brand, .back-top, .skip')) {
+  for (const link of all('nav a, .brand, .back-top, .skip, .update')) {
     link.addEventListener('click', () => {
       openMenu(false)
       if (location.hash === link.hash) followHash()
@@ -348,7 +348,7 @@
   function localize() {
     root.lang = language.value === 'auto' ? (navigator.language.toLowerCase().startsWith('ko') ? 'ko' : 'en') : language.value
     document.title = text(pageTitle, 'Purehero | Games & tools')
-    description.content = text(pageDescription, 'Play StackBattle, edit photos in PicTool, test APIs and inspect Android packages in your browser.')
+    description.content = text(pageDescription, 'Play StackBattle, Stone Bay Go and Ludo Maru, edit photos in PicTool and use developer tools in your browser.')
     for (const [node, ko, en] of translated) node.textContent = text(ko, en)
     for (const node of all('[data-label]')) node.setAttribute('aria-label', t(node.dataset.label))
     one('#language-name').textContent = text('한국어', 'English')

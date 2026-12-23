@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="back" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="speaker" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+  <symbol id="mute" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2zM16 9l6 6m0-6-6 6"/></symbol>
+  <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M9 9a3 3 0 1 1 4.8 2.4q-1.8 1.25-1.8 2.3M12 17v.15"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+  <symbol id="computer" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="3"/><path d="M12 6V3m-1-1h2M2 11v4m20-4v4M9 11v1m6-1v1m-5 4h4"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M1.5 12q10.5-16 21 0-10.5 16-21 0z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+  <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+  <symbol id="add" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+  <symbol id="replay" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 0 5m0-11v6h6"/></symbol>
+  <symbol id="undo" viewBox="0 0 24 24"><path d="M4 10h10a5 5 0 0 1 0 10h-3m-2-5-5-5 5-5"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><path d="M3 3h18v18H3zm0 6h18M3 15h18M9 3v18m6-18v18"/></symbol>
+  <symbol id="hint" viewBox="0 0 24 24"><path d="M9 17c0-3-4-4-4-8a7 7 0 1 1 14 0c0 4-4 5-4 8Zm1 4h4"/></symbol>
+  <symbol id="edit" viewBox="0 0 24 24"><path d="m4 16 13-13 4 4-13 13-5 1Zm10-10 4 4"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M4 3v18a1 1 0 0 0 1.6.9l15.2-9a1 1 0 0 0 0-1.8L5.6 2.2A1 1 0 0 0 4 3"/></symbol>
+  <symbol id="android" viewBox="0 0 24 24"><path d="M3 16a9 9 0 0 1 18 0ZM8 8 5 4m11 4 3-4M8 12h.2m7.6 0h.2M3 19h18"/></symbol>
+  <symbol id="goban" viewBox="0 0 24 24"><path d="M3 7h18M3 17h18M7 3v18M17 3v18"/><circle cx="7" cy="7" r="3.4" fill="currentColor"/><circle cx="17" cy="17" r="3.4" fill="currentColor"/></symbol>
+</svg>

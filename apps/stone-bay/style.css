@@ -1,0 +1,303 @@
+@font-face {
+  font-family: "Bay Title";
+  src: url("./assets/bay-title.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  --bg: #06241f; --ink: #162b21; --paper: #fff6df; --gold: #efc381; --bright: #ffdb9c;
+  --sea: #93dbc1; --muted: #bdd1c7; --control: #204339; --panel: #12362e;
+  --border: #77988762; --radius: 10px; --display: "Bay Title", Georgia, serif;
+}
+body { background: radial-gradient(ellipse at 45% 30%, #164339, #082b26 68%, #05201e) fixed }
+body[data-page=home] { background: #07211d }
+body:not([data-page=home])::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; opacity: .18; pointer-events: none;
+  background: linear-gradient(0deg, #07211d 45%, transparent 100%), url(./assets/bay.webp) right top / 100% auto no-repeat;
+}
+#main { min-height: calc(100vh - var(--header)); min-height: calc(100dvh - var(--header)); display: grid; align-items: center }
+.home {
+  display: flex; position: relative; align-items: center; justify-content: flex-start;
+  width: min(1580px, 100%); padding: 3vh var(--gutter) 9vh; margin: auto;
+}
+.home-art {
+  position: fixed; inset: 0; pointer-events: none; z-index: -1;
+  background: linear-gradient(90deg,#061e1cb3, #071f1b4d 35%, transparent 65%),
+    linear-gradient(0deg, #081e1930, transparent 42%, #051a1518 83%, #061e1c72),
+    url("./assets/bay.webp") 62% center / cover;
+}
+.menu { width: clamp(370px, 34vw, 490px); margin-left: clamp(20px, 5vw, 95px) }
+.mast { display: flex; align-items: center; justify-content: center; gap: clamp(10px, 1.3vw, 20px) }
+.mast h1 {
+  font: 700 clamp(51px, 4.9vw, 73px)/1.2 var(--display); color: var(--paper);
+  text-shadow: 0 3px 24px #0005; letter-spacing: -.055em; white-space: nowrap;
+}
+.seal { width: clamp(32px, 2.9vw, 43px); flex-shrink: 0 }
+.subtitle {
+  margin: clamp(15px, 2.25vh, 24px) 0 clamp(38px, 7vh, 74px); font-weight: 550; color: var(--gold);
+  letter-spacing: .37em; text-transform: uppercase; font-size: clamp(16px, 1.33vw, 21px);
+  text-align: center; display: flex; align-items: center; gap: 22px; white-space: nowrap;
+}
+.subtitle::before, .subtitle::after {
+  background: linear-gradient(90deg, transparent, #f6cc8f9c); height: 1px; content: ""; flex: 1;
+}
+.subtitle::after { transform: rotate(180deg) }
+.entries { display: grid; gap: 13px }
+.entry {
+  display: flex; align-items: center; gap: 16px; padding: 12px clamp(18px, 1.8vw, 26px);
+  border-radius: 12px; min-height: clamp(66px, 8.5dvh, 85px); font-weight: 690; font-size: clamp(20px, 1.7vw, 25px);
+  background: linear-gradient(110deg, #163f36f0, #11362fee); border: 1px solid #b6cfb759;
+  box-shadow: inset 0 1px #ffffff0d, 0 7px 18px #0517133d; text-align: left;
+}
+.entry .glyph { width: 27px; height: 27px; color: var(--gold); stroke-width: 1.6 }
+.entry .glyph:last-child { width: 18px; height: 18px; stroke-width: 2 }
+.entry small { margin-left: auto; font-weight: 500; font-size: 15px; white-space: nowrap; color: var(--muted) }
+.entry:first-child {
+  background: linear-gradient(110deg, #ffdea1, #edb976); color: #2f2b1c;
+  border-color: #ffdda2; box-shadow: inset 0 2px #fff0c587, 0 3px #a36b39, 0 7px 14px #0319144d;
+}
+.entry:first-child small, .entry:first-child .glyph { color: #564224 }
+.entry:hover { transform: translateY(-2px); border-color: var(--gold); filter: brightness(1.08) }
+.store { margin: 23px auto 0; width: fit-content; color: #e4e5d2; gap: 8px; font-size: 15px }
+.panel {
+  background: linear-gradient(135deg, #163e34f5, #102f29f5);
+  border-radius: 18px; border: 1px solid var(--border); box-shadow: 0 20px 80px #03191640;
+}
+.center { margin: 16px auto 8vh; padding: clamp(22px, 3.2vw, 44px); width: min(502px, 92vw) }
+.center h1 { font: 700 32px/1.3 var(--display); color: var(--paper); letter-spacing: -.04em }
+.center h3 { font-size: 16px; font-weight: 640; margin: 28px 0 10px }
+.center p, .controls p { font-size: 15px; color: var(--muted); margin: 10px 0 }
+.center .description { min-height: 28px }
+.row { display: flex; gap: 8px }
+.row button {
+  flex: 1; padding: 12px 4px; font-weight: 620; border-radius: 10px;
+  background: #071e1c4d; border: 1px solid var(--border);
+}
+.row button:hover, .chapter:hover { border-color: var(--gold) }
+.row button[aria-pressed=true] { background: #fdd5981c; color: var(--gold); border-color: var(--gold) }
+.sizes button { display: grid; justify-items: center; gap: 8px }
+.mini-board {
+  width: min(61px, 14vw); aspect-ratio: 1; background-color: #f2cc8c;
+  border: 1px solid #a3723f; box-shadow: 0 0 0 4px #e9c185; border-radius: 1px; margin: 6px;
+  background-image: linear-gradient(#7f592978 1px, transparent 1px), linear-gradient(90deg,#7f592978 1px, transparent 1px);
+  background-size: calc(100% / var(--lines)) calc(100% / var(--lines));
+}
+.rule { margin: 24px 0 14px; padding-top: 21px; border-top: 1px solid var(--border); font-size: 15px; text-align: center }
+.center .primary, .center .plain { width: 100%; margin-top: 20px }
+.center .primary { min-height: 54px }
+.center form { margin-top: 24px }
+.center input { margin-top: 9px }
+.chapters { width: min(512px, 93vw) }
+.chapter {
+  display: flex; gap: 20px; width: 100%; align-items: center; margin-top: 14px; border-radius: var(--radius);
+  background: #ffffff05; border: 1px solid var(--border); padding: 16px 18px; text-align: start;
+}
+.chapter > div { flex: 1 }
+.chapter > span { font: 700 24px/1 var(--display); color: var(--gold); width: 30px }
+.chapter > span .glyph { width: 28px; height: 28px }
+.chapter b { font-size: 18px }
+.chapter small { color: var(--gold); font-weight: 600; font-size: 14px }
+.chapter p { margin: 4px 0 10px; font-size: 14px }
+progress { display: block; width: 100%; height: 5px; border: 0; border-radius: 4px; overflow: hidden; background: #396257 }
+progress::-webkit-progress-bar { background: #396257 }
+progress::-webkit-progress-value { background: var(--sea) }
+progress::-moz-progress-bar { background: var(--sea) }
+.puzzle-list { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; max-height: 62dvh; overflow-y: auto; padding: 7px }
+.puzzle-list button { background: #244b42; border-radius: 8px; font-size: 15px; padding: 10px 3px; border: 1px solid transparent }
+.puzzle-list button.solved { color: var(--ink); background: var(--sea) }
+.puzzle-list button[aria-current=true], .puzzle-list button:hover { border-color: var(--gold); outline: 1px solid var(--gold) }
+.invite { text-align: center }
+.invite b { font-size: 25px; display: block; margin-top: 26px }
+.lobby h1 { font: 700 25px/1.3 Outfit, "Purehero KR", sans-serif }
+.lobby .row { margin: 22px auto }
+.players { max-height: 49dvh; overflow-y: auto; display: grid; gap: 9px }
+.players .line { width: 100%; text-align: start }
+.players .line span { margin-right: auto }
+.players .line small { display: block; font-size: 13px; font-weight: 450; color: var(--muted) }
+.players > p { text-align: center; font-size: 15px; max-width: 300px; margin: 28px auto; line-height: 1.8 }
+.table {
+  display: grid; margin: 12px auto 6dvh; width: min(94vw, 1300px); align-items: start; justify-content: center;
+  grid-template-columns: minmax(0, min(65%, 79dvh)) minmax(335px, 386px);
+  grid-template-areas: "board head" "board panel"; grid-template-rows: auto auto;
+  column-gap: clamp(22px, 3.5vw, 64px); row-gap: 1px;
+}
+.wood {
+  grid-area: board; width: 100%; align-self: center; background: #dba763 url("./assets/wood.jpg") center / cover;
+  border-radius: 9px; box-shadow: 0 2px #e7ae61, 0 8px #a16735, 0 10px #814721, 0 25px 50px #030d0b66;
+}
+.wood canvas {
+  width: 100%; aspect-ratio: 1; touch-action: none; border-radius: inherit;
+  box-shadow: inset 0 0 5px #b16b28aa, inset 0 0 0 2px #ffe6aa55;
+}
+#headline {
+  grid-area: head; align-self: end; background: #163e34f5;
+  border-radius: 18px 18px 0 0; padding: 23px 22px; border: 1px solid var(--border); border-bottom: 0;
+}
+#headline > .between b { font-size: 18px; color: var(--gold) }
+#headline small { color: var(--muted); font-size: 13px; font-weight: 480 }
+.players-row { display: grid; gap: 9px; margin-top: 19px }
+.player {
+  display: flex; align-items: center; gap: 14px; border-radius: 10px; border: 1px solid var(--border);
+  padding: 13px; background: #0d2e28;
+}
+.player img { width: 38px; height: 38px; filter: drop-shadow(0 3px 3px #0003) }
+.player small, .player b { display: block }
+.player.on { border-color: var(--sea); background: #215246 }
+.player time { margin-left: auto; font: 600 24px Outfit, sans-serif; font-variant-numeric: tabular-nums }
+.warning { color: #ffb288 !important }
+.task { display: flex; align-items: center; gap: 14px; margin-top: 15px }
+.task img { flex: 0 0 auto }
+.task h2 { font-size: 20px }
+.task small:empty { display: none }
+#headline .plain { font-size: 14px; padding: 0; min-height: 38px }
+.controls {
+  grid-area: panel; border-radius: 0 0 18px 18px; padding: 20px 22px 24px; border-top: 0;
+  background: #12372ff7; align-self: start;
+}
+.message { min-height: 55px }
+.message strong { display: block; color: var(--sea); font-size: 19px; margin-bottom: 4px }
+.message small { font-size: 14px; color: var(--muted) }
+.controls .actions, .confirmation, .quiz-footer { display: flex; align-items: center; gap: 8px; margin-top: 18px }
+.controls .actions > button { flex: 1 1 auto; padding: 12px 6px; font-size: 15px }
+.controls > .primary { width: 100%; margin-top: 18px }
+.controls .glyph { width: 18px; height: 18px }
+.confirmation { justify-content: space-between; min-height: 50px }
+.confirmation .primary { min-width: 43%; font-size: 16px }
+.toggle { display: flex; align-items: center; gap: 9px; min-height: 43px; font-size: 15px }
+.toggle i { width: 38px; height: 23px; padding: 3px; border-radius: 22px; display: block; background: #47685f }
+.toggle i::before { content: ""; display: block; width: 17px; height: 17px; border-radius: 50%; background: #fffefa; transition: transform .16s }
+.toggle[aria-pressed=true] i { background: #27856c }
+.toggle[aria-pressed=true] i::before { transform: translateX(15px) }
+.quiz-footer { justify-content: space-between; font-size: 14px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 9px }
+.quiz-footer .plain { padding: 0 }
+.sr { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap }
+@media (max-width: 1020px) {
+  .menu { margin-left: 1vw }
+  .entry { gap: 11px; padding: 12px 16px }
+  .entry small { font-size: 14px }
+  .table { grid-template-columns: minmax(0,min(58%,78dvh)) minmax(309px,343px); column-gap: 22px }
+  #headline, .controls { padding: 16px }
+  .controls .actions > button { gap: 4px; font-size: 14px }
+}
+@media (max-width: 775px) and (orientation: portrait), (max-width: 539px) {
+  :root { --header: 61px }
+  .home-art {
+    background: linear-gradient(0deg,#06231f 0%,#06231f 43%,#06231fc7 51%,transparent 70%,#071a1763),
+      url(./assets/bay.webp) 80% top / auto 58% no-repeat, #06231f;
+  }
+  .home { padding: 0 16px 18px; margin: 0 auto; min-height: calc(100svh - var(--header)); align-items: end; justify-content: center }
+  .menu { margin: 0; width: min(100%, 415px); padding-top: clamp(100px, calc(100svh - 560px), 36svh) }
+  .mast { gap: 13px }
+  .mast h1 { font-size: clamp(39px, 10.8vw, 60px) }
+  .seal { width: 30px }
+  .subtitle { font-size: 14px; margin: 12px 0 26px; letter-spacing: .29em }
+  .entries { gap: 12px }
+  .entry { min-height: 62px; padding: 10px 15px; font-size: 18px }
+  .entry .glyph { width: 23px; height: 23px }
+  .entry .glyph:last-child { width: 16px; height: 16px }
+  .store { margin-top: 15px; font-size: 14px }
+  .table {
+    display: flex; flex-direction: column; width: min(100% - 16px, 590px); margin: 0 auto 20px;
+    align-items: center; gap: 10px;
+  }
+  .wood { max-width: min(100%, max(50dvh, 300px)); margin-bottom: 8px }
+  #headline, .controls { width: 100%; border-radius: 14px; border: 1px solid var(--border); padding: 11px 13px }
+  .controls { padding: 12px 14px }
+  #headline > .between b { font-size: 16px }
+  #headline small { font-size: 12px }
+  #headline .plain { min-height: 30px }
+  .players-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 8px }
+  .player { display: grid; grid-template-columns: 28px 1fr; gap: 0 7px; padding: 6px 8px }
+  .player img { width: 26px; height: 26px }
+  .player b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .player > div { min-width: 0 }
+  .player time { font-size: 19px; grid-column: 2; margin-left: 0 }
+  .message { min-height: 25px; display: flex; justify-content: space-between; align-items: center; gap: 8px }
+  .message strong { font-size: 16px; margin: 0 }
+  .message small { font-size: 13px }
+  .task { margin-top: 7px; gap: 8px }
+  .task h2 { font-size: 16px }
+  .controls .actions, .controls > .primary, .confirmation, .quiz-footer { margin-top: 8px }
+  .controls .actions > button, .toggle, .confirmation .primary { font-size: 14px; min-height: 43px }
+  .confirmation { min-height: 40px }
+  .controls .actions > button { padding: 10px 4px }
+  .quiz-footer { padding-top: 3px }
+  .quiz-footer .plain { min-height: 35px }
+  .center { margin: 10px auto 24px }
+  .center h1 { font-size: 26px }
+  .chapter { margin-top: 11px; padding: 12px; gap: 12px }
+  .chapter b { font-size: 17px }
+  .chapter p { font-size: 13px }
+  .chapter small { font-size: 13px }
+}
+@media (max-height: 730px) and (orientation: portrait) {
+  .home .entry { min-height: 54px }
+  .table { gap: 7px }
+  .wood { max-width: min(100%, max(46dvh, 288px)) }
+  #headline, .controls { padding: 7px 11px }
+  .players-row { margin-top: 4px }
+  .player { padding: 4px 6px }
+  .player time { font-size: 16px }
+}
+@media (max-width: 390px) {
+  .home .entry { gap: 8px; padding: 10px 12px; font-size: 16px }
+  .entry small { font-size: 12px }
+  .player time { font-size: 16px }
+  .controls .actions svg { display: none }
+  .controls .actions > button { font-size: 13px }
+  .task h2 { font-size: 15px }
+  .confirmation .primary { padding-inline: 7px }
+  .puzzle-list { grid-template-columns: repeat(5,1fr) }
+}
+@media (max-height: 614px) and (orientation: portrait) {
+  :root { --header: 48px }
+  .wood { max-width: min(100%, max(255px, 46dvh)) }
+  .table { margin-bottom: 6px }
+  .player { grid-template-columns: 21px 1fr; gap: 4px; padding-inline: 4px }
+  .player img { width: 21px; height: 21px }
+  .player b { font-size: 13px }
+  #headline small { font-size: 11px }
+  .controls .actions, .confirmation { margin-top: 4px }
+  .toggle, .controls .actions > button { min-height: 39px; padding-block: 5px }
+}
+@media (max-height: 530px) and (min-width: 540px) {
+  :root { --header: 52px }
+  .home { padding: 0 var(--gutter) 15px }
+  .menu { width: 330px }
+  .mast h1 { font-size: 39px }
+  .subtitle { margin: 6px 0 9px; font-size: 12px }
+  .entries { gap: 8px }
+  .entry { font-size: 16px; min-height: 47px; padding: 7px 12px }
+  .entry small, .store { font-size: 13px }
+  .store { margin-top: 7px }
+  .table { grid-template-columns: min(47%, 77dvh) minmax(0, 360px); gap: 1px 15px; margin: 4px auto 14px }
+  #headline, .controls { padding: 10px }
+  #headline > .between b, .message strong { font-size: 15px }
+  .players-row, .confirmation, .controls .actions { margin-top: 7px }
+  .player { padding: 6px 9px; gap: 10px }
+  .player img { width: 27px; height: 27px }
+  .player b, .player small { display: inline; font-size: 12px; margin-inline-end: 5px }
+  .player time { font-size: 17px }
+  .controls .line, .controls .primary { padding: 7px; min-height: 38px }
+  .confirmation { min-height: 39px }
+  .message { min-height: 40px }
+  .quiz-footer { margin-top: 8px }
+}
+@media (max-height: 395px) and (min-width: 540px) {
+  :root { --header: 46px }
+  .table { margin-top: 1px }
+  #headline, .controls { padding: 6px 10px }
+  .players-row { gap: 4px; margin-top: 5px }
+  .player { padding: 3px 7px; gap: 6px }
+  .player img { width: 22px; height: 22px }
+  .controls .actions, .confirmation { margin-top: 4px }
+  .controls .actions > button { padding: 6px 2px; font-size: 13px }
+  .message { min-height: 28px; display: flex; align-items: center; justify-content: space-between; gap: 6px }
+  .message strong { margin: 0 }
+  .message small, #headline small { font-size: 12px }
+  .confirmation .primary { padding-inline: 3px; min-width: 36% }
+  .toggle { font-size: 14px; min-height: 38px }
+  .task { margin-top: 5px }
+  .task h2 { font-size: 15px }
+  .quiz-footer { padding-top: 3px; margin-top: 4px }
+}

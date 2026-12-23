@@ -142,6 +142,25 @@ article > a { display: block; border-radius: 14px; height: 100% }
   overflow: hidden; container-type: inline-size; transition: box-shadow .2s;
 }
 [data-id=stack] .cover { background: #121e3b }
+[data-id=stone-bay] .cover { background: #071f1e }
+[data-id=ludo-maru] .cover { background: #133419 }
+[data-id=stone-bay] .cover::before, [data-id=ludo-maru] .cover::before {
+  content: ""; position: absolute; inset: 0; transition: transform .3s;
+  background: url("../../apps/stone-bay/assets/bay.webp") right center / auto 100% no-repeat;
+  mask-image: linear-gradient(90deg, transparent 20%, #000 54%);
+}
+[data-id=ludo-maru] .cover::before {
+  background-image: url("../../apps/ludo-maru/assets/table.webp");
+  mask-image: linear-gradient(90deg, transparent 30%, #000 43%);
+}
+article > a:hover .cover::before { transform: scale(1.04) }
+.game-name {
+  position: absolute; left: 8%; color: #fff2d8; font: 700 9.6cqw/.98 Georgia, serif;
+  letter-spacing: -.05em; text-shadow: 0 .08em .4em #0619138c;
+}
+[data-id=ludo-maru] .game-name {
+  color: #ffe0a0; font: 850 11.4cqw/.92 Outfit, sans-serif; text-shadow: 0 .06em #b96932, 0 .105em #733619;
+}
 .game-logo { width: 58%; height: auto; transition: transform .25s }
 article > a:hover .game-logo { transform: scale(1.045) }
 [data-id=pic] .cover { background: url("../pictool/landscape.svg") center 46% / cover }
@@ -323,6 +342,10 @@ footer > span { font-size: 14px; color: var(--dim) }
   .project-grid h3 svg { width: 16px; height: 16px }
   .project-grid p { font-size: 13.5px; margin-inline: 1px; line-height: 1.46; overflow-wrap: break-word }
   .cover { aspect-ratio: 1.35; border-radius: 11px }
+  [data-id=stone-bay] .cover::before, [data-id=ludo-maru] .cover::before {
+    background-size: auto 100%; mask-image: none;
+  }
+  .game-name { display: none }
   .game-logo { width: 75%; margin-top: 8% }
   .crop-frame { height: 62% }
   .cover code { font-size: 5.8cqw; width: 85%; padding-top: 10% }

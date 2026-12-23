@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Purehero | 게임과 웹 도구</title>
-  <meta name="description" content="스택 배틀, 사진 편집기 픽툴과 개발 도구를 브라우저에서 바로 열 수 있습니다.">
+  <meta name="description" content="스택 배틀, 돌마루 바둑, 루도 마루를 웹에서 즐기고 사진 편집기 픽툴과 개발 도구를 바로 사용하세요.">
   <meta name="theme-color" content="#ffffff">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Purehero | 게임과 웹 도구">
-  <meta property="og:description" content="스택 배틀과 사진 편집기, API 테스트 도구, Android 패키지 분석기, 개발 블로그를 모았습니다.">
+  <meta property="og:description" content="스택 배틀, 돌마루 바둑, 루도 마루와 사진 편집기, 개발 도구, 최신 블로그 글을 모았습니다.">
   <meta property="og:image" content="https://purehero.github.io/site/home/share.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -21,8 +21,8 @@
       if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme
     } catch {}
   </script>
-  <link rel="stylesheet" href="./site/home/home.css?v=20261223">
-  <script defer src="./site/home/home.js?v=20261223"></script>
+  <link rel="stylesheet" href="./site/home/home.css?v=20261223-2">
+  <script defer src="./site/home/home.js?v=20261223-2"></script>
 </head>
 <body id="top">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -88,9 +88,9 @@
             <div id="suggestions" role="listbox" aria-labelledby="result-title"></div>
           </div>
         </div>
-        <a href="./apps/stack-battle/" class="update">
-          <time datetime="2026-12-19">2026.12.19</time>
-          <span data-en="StackBattle can now resume web matches.">스택 배틀 웹 대전에 자동 재연결을 추가했습니다.</span>
+        <a href="#projects" data-jump="games" class="update">
+          <time datetime="2026-12-23">2026.12.23</time>
+          <span data-en="Play Stone Bay Go and Ludo Maru on the web.">돌마루 바둑과 루도 마루를 웹에서 즐겨 보세요.</span>
           <svg aria-hidden="true"><use href="#right"/></svg>
         </a>
       </div>
@@ -112,6 +112,20 @@
             <div class="cover" aria-hidden="true"><img class="game-logo" src="./apps/stack-battle/assets/logo.svg" width="450" height="208" alt=""></div>
             <h3>StackBattle<svg aria-hidden="true"><use href="#go"/></svg></h3>
             <p data-en="30 solo missions and 1v1 online matches.">블록 퍼즐 미션 30개와 온라인 1대1 대전</p>
+          </a>
+        </article>
+        <article data-id="stone-bay" data-category="games" data-tags="돌마루 바둑 돌마루바둑 stone bay go stonebay baduk weiqi igo 사활 전술 680문제 관전 컴퓨터 AI online 온라인 android">
+          <a href="./apps/stone-bay/">
+            <div class="cover" aria-hidden="true"><span class="game-name">Stone<br>Bay Go</span></div>
+            <h3><span data-en="Stone Bay Go">돌마루 바둑</span><svg aria-hidden="true"><use href="#go"/></svg></h3>
+            <p data-en="Play Go, watch live games and solve 680 problems.">컴퓨터·온라인 대국과 관전, 사활과 전술 680문제</p>
+          </a>
+        </article>
+        <article data-id="ludo-maru" data-category="games" data-tags="루도 마루 루도마루 ludo maru ludomaru 보드게임 주사위 가족 친구 컴퓨터 온라인 android board game dice online multiplayer">
+          <a href="./apps/ludo-maru/">
+            <div class="cover" aria-hidden="true"><span class="game-name">Ludo<br>Maru</span></div>
+            <h3><span data-en="Ludo Maru">루도 마루</span><svg aria-hidden="true"><use href="#go"/></svg></h3>
+            <p data-en="Play solo or with 2–4 players locally or online.">컴퓨터와 한 판, 한 기기나 온라인에서 2~4인 대전</p>
           </a>
         </article>
         <article data-id="pic" data-category="tools" data-tags="픽툴 pictool 이미지 사진 편집 image photo editor">

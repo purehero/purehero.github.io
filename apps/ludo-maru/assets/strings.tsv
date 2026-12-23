@@ -1,0 +1,234 @@
+ko	en	hi	bn	id	ur	ar
+루도 마루	Ludo Maru	लूडो मारू	লুডো মারু	Ludo Maru	لوڈو مارو	لودو مارو
+언어	Language	भाषा	ভাষা	Bahasa	زبان	اللغة
+언어 선택	Choose a language	भाषा चुनें	ভাষা বাছুন	Pilih bahasa	زبان منتخب کریں	اختر اللغة
+언어 · {name}	Language · {name}	भाषा · {name}	ভাষা · {name}	Bahasa · {name}	زبان · {name}	اللغة · {name}
+설정	Settings	सेटिंग्स	সেটিংস	Pengaturan	ترتیبات	الإعدادات
+효과음	Sound effects	ध्वनि प्रभाव	শব্দের প্রভাব	Efek suara	صوتی اثرات	المؤثرات الصوتية
+모든 효과음	All sound effects	सभी ध्वनि प्रभाव	সব শব্দের প্রভাব	Semua efek suara	تمام صوتی اثرات	جميع المؤثرات الصوتية
+주사위	Dice	पासा	ছক্কা	Dadu	پاسا	النرد
+말 움직이기	Piece movement	मोहरों की चाल	ঘুঁটি সরানো	Gerakan pion	مہرے کی چال	تحريك القطع
+말 잡기	Captures	मोहरा काटना	ঘুঁটি কাটা	Menangkap pion	مہرہ پکڑنا	أسر القطع
+버튼 터치	Button taps	बटन दबाना	বোতামে চাপ	Ketukan tombol	بٹن دبانا	نقرات الأزرار
+승리 세리머니	Victory celebration	जीत का जश्न	জয়ের উদ্‌যাপন	Perayaan kemenangan	جیت کا جشن	احتفال الفوز
+출발 도움	Starting assist	शुरुआत में मदद	ঘুঁটি বের করার সহায়তা	Bantuan mulai	آغاز میں مدد	مساعدة الانطلاق
+새 게임부터 적용돼요.	Applies to new games.	यह नए खेलों पर लागू होता है।	নতুন খেলায় প্রযোজ্য।	Berlaku untuk gim baru.	نئے کھیلوں پر لاگو ہوتا ہے۔	يُطبَّق على المباريات الجديدة.
+보드에 내 말이 없을 때, 내 차례에 세 번 연속 6이 안 나오면 다음 차례에 6이 나와요.	If you have no pieces in play and miss a 6 on three turns in a row, your next turn starts with a 6.	अगर बोर्ड पर आपका कोई मोहरा नहीं है और लगातार तीन बारियों में 6 नहीं आता, तो अगली बारी की शुरुआत 6 से होगी।	বোর্ডে আপনার কোনো ঘুঁটি না থাকলে এবং পরপর তিন পালায় ৬ না উঠলে, পরের পালা ৬ দিয়ে শুরু হবে।	Jika tidak ada pionmu di papan dan tiga giliran berturut-turut tanpa angka 6, giliran berikutnya dimulai dengan angka 6.	اگر بورڈ پر آپ کا کوئی مہرہ نہ ہو اور مسلسل تین باریوں میں ۶ نہ آئے، تو اگلی باری ۶ سے شروع ہوگی۔	إذا لم تكن لديك أي قطعة في اللعب ولم تحصل على ٦ في ثلاثة أدوار متتالية، فسيبدأ دورك التالي بـ٦.
+귀여운 친구들과 주사위 한 판!	Roll the dice with cute friends!	प्यारे दोस्तों के साथ लूडो खेलें!	মিষ্টি বন্ধুদের সঙ্গে লুডো খেলুন!	Main Ludo bareng teman-teman lucu!	پیارے دوستوں کے ساتھ لوڈو کھیلیں!	العب لودو مع أصدقاء لطفاء!
+말 네 개를 먼저 결승에 보내면 이겨요.	Get all four pieces to the finish first to win.	अपने चारों मोहरे पहले मंज़िल तक पहुँचाकर जीतें।	চারটি ঘুঁটি সবার আগে ঘরে নিলেই জিতবেন।	Bawa keempat pion ke finis lebih dulu untuk menang.	اپنے چاروں مہرے سب سے پہلے منزل تک پہنچائیں اور جیتیں۔	أوصل قطعك الأربع إلى خط النهاية أولًا لتفوز.
+이어하기	Resume	जारी रखें	চালিয়ে যান	Lanjutkan	جاری رکھیں	متابعة
+새 게임	New game	नया खेल	নতুন খেলা	Gim baru	نیا کھیل	لعبة جديدة
+게임 방법	How to play	कैसे खेलें	খেলার নিয়ম	Cara bermain	کھیلنے کا طریقہ	طريقة اللعب
+홈	Home	मुख्य पृष्ठ	হোম	Beranda	ہوم	الرئيسية
+‹ 홈	‹ Home	‹ होम	‹ হোম	‹ Beranda	ہوم ›	الرئيسية ›
+‹ 인원	‹ Players	‹ खिलाड़ी	‹ খেলোয়াড়	‹ Pemain	کھلاڑی ›	اللاعبون ›
+참가 인원	Number of players	खिलाड़ियों की संख्या	খেলোয়াড়ের সংখ্যা	Jumlah pemain	کھلاڑیوں کی تعداد	عدد اللاعبين
+컴퓨터까지 포함해 몇 명이 함께할까요?	How many players, including the computer?	कंप्यूटर समेत कुल कितने खिलाड़ी होंगे?	কম্পিউটারসহ মোট কতজন খেলবেন?	Berapa pemain, termasuk komputer?	کمپیوٹر سمیت کتنے کھلاڑی ہوں گے؟	كم لاعبًا سيشارك، بما فيهم الكمبيوتر؟
+{n}명	{n} players	{n} खिलाड़ी	{n} জন খেলোয়াড়	{n} pemain	{n} کھلاڑی	اللاعبون: {n}
+다음	Next	आगे	পরের ধাপ	Lanjut	اگلا	التالي
+참가자 설정	Player setup	खिलाड़ी सेटअप	খেলোয়াড় সাজান	Atur pemain	کھلاڑی ترتیب دیں	إعداد اللاعبين
+누가 할지, 어떤 말을 쓸지 골라 주세요.	Choose who plays and which pieces they use.	चुनें कौन खेलेगा और कौन-से मोहरे इस्तेमाल करेगा।	কে খেলবেন আর কোন ঘুঁটি নেবেন, তা বেছে নিন।	Pilih pemain dan pion untuk tiap tempat.	کھلاڑی اور ان کے مہرے منتخب کریں۔	اختر اللاعبين والقطع التي سيستخدمونها.
+{n}번 플레이어 아이콘	Player {n}'s icon	खिलाड़ी {n} का आइकन	খেলোয়াড় {n}-এর আইকন	Ikon pemain {n}	کھلاڑی {n} کا آئیکن	أيقونة اللاعب {n}
+아이콘	Icon	आइकन	আইকন	Ikon	آئیکن	أيقونة
+플레이어	Player	खिलाड़ी	খেলোয়াড়	Pemain	کھلاڑی	لاعب
+컴퓨터	Computer	कंप्यूटर	কম্পিউটার	Komputer	کمپیوٹر	كمبيوتر
+다른 기기	Other device	दूसरा डिवाइस	অন্য ডিভাইস	Perangkat lain	دوسرا آلہ	جهاز آخر
+게임 시작	Start game	खेल शुरू करें	খেলা শুরু	Mulai gim	کھیل شروع کریں	ابدأ اللعب
+닫기	Close	बंद करें	বন্ধ করুন	Tutup	بند کریں	إغلاق
+{n}번 플레이어	Player {n}	खिलाड़ी {n}	খেলোয়াড় {n}	Pemain {n}	کھلاڑی {n}	اللاعب {n}
+어느 기기에서 할까요?	Which device will they play on?	किस डिवाइस पर खेलेंगे?	কোন ডিভাইসে খেলবেন?	Akan bermain di perangkat mana?	کس آلے پر کھیلیں گے؟	على أي جهاز سيلعب؟
+이 기기에서 하기	Play on this device	इस डिवाइस पर खेलें	এই ডিভাইসে খেলুন	Main di perangkat ini	اس آلے پر کھیلیں	اللعب على هذا الجهاز
+다른 기기로 초대	Invite another device	दूसरे डिवाइस को बुलाएँ	অন্য ডিভাইসে আমন্ত্রণ	Undang perangkat lain	دوسرے آلے کو دعوت دیں	دعوة جهاز آخر
+연결할 수 없어요	Couldn’t connect	कनेक्ट नहीं हो सका	সংযোগ করা যায়নি	Gagal terhubung	رابطہ نہیں ہو سکا	تعذّر الاتصال
+이 기기를 Wi-Fi에 연결하거나 핫스팟을 켠 뒤 다시 시도해 주세요.	Connect to Wi-Fi or turn on your hotspot, then try again.	Wi-Fi से जुड़ें या हॉटस्पॉट चालू करके फिर कोशिश करें।	Wi-Fi-তে যুক্ত হন বা হটস্পট চালু করে আবার চেষ্টা করুন।	Sambungkan ke Wi-Fi atau nyalakan hotspot, lalu coba lagi.	Wi-Fi سے جڑیں یا ہاٹ اسپاٹ آن کر کے دوبارہ کوشش کریں۔	اتصل بشبكة Wi-Fi أو شغّل نقطة الاتصال، ثم حاول مجددًا.
+다시 시도	Try again	फिर कोशिश करें	আবার চেষ্টা করুন	Coba lagi	دوبارہ کوشش کریں	إعادة المحاولة
+{n}번 플레이어 초대	Invite player {n}	खिलाड़ी {n} को बुलाएँ	খেলোয়াড় {n}-কে আমন্ত্রণ	Undang pemain {n}	کھلاڑی {n} کو دعوت دیں	دعوة اللاعب {n}
+같은 Wi-Fi나 핫스팟에 연결한 뒤 카메라로 QR 코드를 찍어 주세요.	Join the same Wi-Fi or hotspot, then scan the QR code.	उसी Wi-Fi या हॉटस्पॉट से जुड़ें और QR कोड स्कैन करें।	একই Wi-Fi বা হটস্পটে যুক্ত হয়ে QR কোড স্ক্যান করুন।	Gunakan Wi-Fi atau hotspot yang sama, lalu pindai kode QR.	اسی Wi-Fi یا ہاٹ اسپاٹ سے جڑیں، پھر QR کوڈ اسکین کریں۔	اتصل بنفس شبكة Wi-Fi أو نقطة الاتصال، ثم امسح رمز QR.
+완료	Done	हो गया	হয়ে গেছে	Selesai	ہو گیا	تم
+브라우저가 연결됐어요	Browser connected	ब्राउज़र जुड़ गया	ব্রাউজার যুক্ত হয়েছে	Browser terhubung	براؤزر جڑ گیا	تم اتصال المتصفح
+브라우저가 연결되기를 기다리는 중	Waiting for the browser	ब्राउज़र का इंतज़ार है	ব্রাউজারের অপেক্ষায়	Menunggu browser	براؤزر کا انتظار ہے	بانتظار اتصال المتصفح
+기기 연결	Devices	डिवाइस	ডিভাইস	Perangkat	آلات	الأجهزة
+이 기기	This device	यह डिवाइस	এই ডিভাইস	Perangkat ini	یہ آلہ	هذا الجهاز
+다른 기기 연결됨	Device connected	दूसरा डिवाइस जुड़ा है	অন্য ডিভাইস যুক্ত	Perangkat terhubung	دوسرا آلہ جڑ گیا	الجهاز متصل
+연결 대기 중	Waiting to connect	कनेक्शन का इंतज़ार	সংযোগের অপেক্ষায়	Menunggu koneksi	رابطے کا انتظار ہے	بانتظار الاتصال
+아직 연결되지 않았어요	Not connected yet	अभी कनेक्ट नहीं है	এখনো সংযোগ হয়নি	Belum terhubung	ابھی رابطہ نہیں ہوا	لم يتم الاتصال بعد
+{n}번 플레이어가 QR 코드를 찍거나 이 기기에서 할 수 있어요.	Player {n} can scan the QR code or play on this device.	खिलाड़ी {n} QR कोड स्कैन करें या इसी डिवाइस पर खेलें।	খেলোয়াড় {n} QR কোড স্ক্যান করতে পারেন বা এই ডিভাইসে খেলতে পারেন।	Pemain {n} bisa memindai kode QR atau bermain di perangkat ini.	کھلاڑی {n} QR کوڈ اسکین کریں یا اسی آلے پر کھیلیں۔	يمكن للاعب {n} مسح رمز QR أو اللعب على هذا الجهاز.
+QR 코드 보기	Show QR code	QR कोड दिखाएँ	QR কোড দেখুন	Tampilkan QR	QR کوڈ دکھائیں	عرض رمز QR
+돌아가기	Go back	वापस	ফিরে যান	Kembali	واپس جائیں	رجوع
+새 판을 시작할까요?	Start a new game?	नया खेल शुरू करें?	নতুন খেলা শুরু করবেন?	Mulai gim baru?	نیا کھیل شروع کریں؟	هل تبدأ لعبة جديدة؟
+새 판을 시작하면 진행 중인 판은 사라져요.	Starting over will replace your saved game.	नया खेल शुरू करने पर पुराना खेल हट जाएगा।	নতুন খেলা শুরু করলে আগের সংরক্ষিত খেলা মুছে যাবে।	Gim baru akan menggantikan permainan tersimpan.	نیا کھیل شروع کرنے سے پچھلا محفوظ کھیل ختم ہو جائے گا۔	بدء لعبة جديدة يستبدل اللعبة المحفوظة.
+새 게임 시작	Start new game	नया खेल शुरू करें	নতুন খেলা শুরু	Mulai gim baru	نیا کھیل شروع کریں	ابدأ لعبة جديدة
+취소	Cancel	रद्द करें	বাতিল	Batal	منسوخ کریں	إلغاء
+‹ 메뉴	‹ Menu	‹ मेनू	‹ মেনু	‹ Menu	مینو ›	القائمة ›
+게임 방법  {step} / {total}	How to play  {step} / {total}	कैसे खेलें  {step} / {total}	খেলার নিয়ম  {step} / {total}	Cara bermain  {step} / {total}	کھیلنے کا طریقہ  {step} / {total}	طريقة اللعب  {step} / {total}
+현재 차례	Current turn	अभी की बारी	এখনকার পালা	Giliran sekarang	موجودہ باری	الدور الحالي
+굴리는 중	Rolling…	पासा फेंक रहे हैं…	ছক্কা গড়াচ্ছে…	Mengocok…	پاسا پھینکا جا رہا ہے…	رمية جارية…
+말 이동 중	Moving piece	मोहरा चल रहा है	ঘুঁটি চলছে	Pion bergerak	مہرہ چل رہا ہے	القطعة تتحرك
+주사위 결과	Dice result	पासे का नतीजा	ছক্কার ফল	Hasil dadu	پاسے کا نتیجہ	نتيجة الرمية
+컴퓨터 차례	Computer’s turn	कंप्यूटर की बारी	কম্পিউটারের পালা	Giliran komputer	کمپیوٹر کی باری	دور الكمبيوتر
+연결된 기기	Linked device	जुड़ा डिवाइस	যুক্ত ডিভাইস	Perangkat tertaut	منسلک آلہ	الجهاز المتصل
+말 고르기	Pick a piece	मोहरा चुनें	ঘুঁটি বাছুন	Pilih pion	مہرہ چنیں	اختر قطعة
+주사위 굴리기	Roll dice	पासा फेंकें	ছক্কা ফেলুন	Lempar dadu	پاسا پھینکیں	ارمِ النرد
+다시 굴리기	Roll again	फिर से पासा फेंकें	আবার ছক্কা ফেলুন	Lempar lagi	دوبارہ پاسا پھینکیں	ارمِ النرد مجددًا
+승리	Winner	विजेता	বিজয়ী	Pemenang	فاتح	الفائز
+현재 차례 · 컴퓨터	Computer’s turn	कंप्यूटर की बारी	কম্পিউটারের পালা	Giliran komputer	کمپیوٹر کی باری	دور الكمبيوتر
+현재 차례 · 다른 기기	Turn on linked device	जुड़े डिवाइस की बारी	যুক্ত ডিভাইসের পালা	Giliran perangkat lain	منسلک آلے کی باری	دور الجهاز المتصل
+{n}번 · {name}	{n} · {name}	{n} · {name}	{n} · {name}	{n} · {name}	{n} · {name}	{n} · {name}
+{n}번 {name} {score}/4	{n} {name} {score}/4	{n} {name} {score}/4	{n} {name} {score}/4	{n} {name} {score}/4	{n} {name} {score}/4	{n} {name} {score}/4
+주사위를 굴리고 있어요.	Rolling the dice.	पासा फेंका जा रहा है।	ছক্কা গড়াচ্ছে।	Dadu sedang dilempar.	پاسا پھینکا جا رہا ہے۔	يجري رمي النرد.
+연결된 기기에서 할 차례예요.	It’s the linked device’s turn.	अब जुड़े डिवाइस की बारी है।	এখন যুক্ত ডিভাইসের পালা।	Sekarang giliran perangkat yang tertaut.	اب منسلک آلے کی باری ہے۔	حان دور الجهاز المتصل.
+홈으로	Back to home	होम पर जाएँ	হোমে ফিরুন	Ke beranda	ہوم پر جائیں	إلى الرئيسية
+다음 단계	Next step	अगला चरण	পরের ধাপ	Langkah berikutnya	اگلا مرحلہ	الخطوة التالية
+안전 칸이라 두 말이 같은 칸에 있어도 괜찮아요!	This is a safe square, so both pieces can stay here!	यह सुरक्षित खाना है, दोनों मोहरे यहाँ रह सकते हैं!	এটি নিরাপদ ঘর, তাই দুটো ঘুঁটিই এখানে থাকতে পারে!	Ini petak aman, jadi kedua pion boleh tetap di sini!	یہ محفوظ خانہ ہے، دونوں مہرے یہاں رہ سکتے ہیں!	هذا مربع آمن، لذا يمكن للقطعتين البقاء فيه!
+2초 안에 뒤로가기 버튼을 한 번 더 눌러 주세요.	Press Back again within 2 seconds.	2 सेकंड के अंदर फिर से वापस दबाएँ।	২ সেকেন্ডের মধ্যে আবার ব্যাক চাপুন।	Tekan Kembali lagi dalam 2 detik.	2 سیکنڈ میں دوبارہ واپس دبائیں۔	اضغط زر الرجوع مرةً أخرى خلال ثانيتين.
+다음에 이 판을 이어서 할 수 있어요.	You can resume this game later.	यह खेल बाद में जारी रख सकते हैं।	পরে এই খেলা চালিয়ে যেতে পারবেন।	Permainan ini bisa dilanjutkan nanti.	یہ کھیل بعد میں جاری رکھ سکتے ہیں۔	يمكنك متابعة هذه اللعبة لاحقًا.
+앱을 종료할까요?	Exit the app?	ऐप बंद करें?	অ্যাপ বন্ধ করবেন?	Keluar dari aplikasi?	ایپ بند کریں؟	هل تريد إغلاق التطبيق؟
+앱 종료	Exit app	ऐप बंद करें	অ্যাপ বন্ধ করুন	Keluar	ایپ بند کریں	إغلاق التطبيق
+계속하기	Continue	खेल जारी रखें	চালিয়ে যান	Lanjut bermain	کھیل جاری رکھیں	متابعة اللعب
+잠시 멈췄어요	Game paused	खेल रुका है	খেলা থেমেছে	Gim dijeda	کھیل روک دیا گیا	اللعبة متوقفة مؤقتًا
+홈으로 돌아가도 이 판을 이어서 할 수 있어요.	You can resume this game from the home screen.	होम स्क्रीन से बाद में यह खेल जारी रख सकते हैं।	হোম থেকে পরে এই খেলা চালিয়ে যেতে পারবেন।	Permainan ini bisa dilanjutkan dari beranda.	ہوم اسکرین سے یہ کھیل دوبارہ جاری رکھ سکتے ہیں۔	يمكنك متابعة هذه اللعبة من الشاشة الرئيسية.
+주사위에서 6이 나오면 말을 출발시킬 수 있어요. 그 뒤에는 한 번 더 굴려요.	Roll a 6 to bring a piece out. Then roll again.	6 आने पर मोहरा बाहर निकालें। फिर पासा दोबारा फेंकें।	৬ উঠলে একটি ঘুঁটি বের করুন। তারপর আবার ছক্কা ফেলুন।	Dapatkan angka 6 untuk mengeluarkan pion. Lalu lempar lagi.	6 آنے پر ایک مہرہ باہر نکالیں، پھر دوبارہ پاسا پھینکیں۔	ارمِ الرقم 6 لإخراج قطعة، ثم ارمِ مرة أخرى.
+일반 칸에 있는 상대 말은 같은 칸에 도착하면 잡을 수 있어요.	Land on an opponent on a regular square to capture their piece.	सामान्य खाने पर विरोधी के मोहरे के साथ उतरकर उसे काटें।	সাধারণ ঘরে প্রতিপক্ষের ঘুঁটির ওপর নামলে সেটি কাটা যায়।	Mendaratlah di petak biasa yang ditempati lawan untuk menangkap pionnya.	عام خانے میں مخالف کے مہرے پر پہنچیں تو اسے پکڑ لیں۔	انزل على مربع عادي تشغله قطعة الخصم لتأسرها.
+별표 칸은 안전 칸이에요. 상대 말과 같은 칸에 있어도 괜찮아요.	Star squares are safe. Opposing pieces can share them.	तारे वाले खाने सुरक्षित हैं। वहाँ दोनों के मोहरे रह सकते हैं।	তারাচিহ্নের ঘর নিরাপদ। সেখানে দুই পক্ষের ঘুঁটি থাকতে পারে।	Petak berbintang aman. Pion lawan boleh berbagi petak itu.	ستارے والے خانے محفوظ ہیں۔ مخالف مہرے وہاں ساتھ رہ سکتے ہیں۔	مربعات النجمة آمنة، ويمكن لقطع الخصمين أن تتشاركها.
+결승까지 남은 칸 수와 주사위 눈이 같아야 해요. 말 네 개를 모두 결승에 보내면 이겨요.	Roll the exact number to finish. Finish with all four pieces to win.	मंज़िल के लिए ठीक उतना ही अंक चाहिए। चारों मोहरे पहुँचाकर जीतें।	শেষ ঘরে যেতে ঠিক যত ঘর বাকি তত উঠতে হবে। চারটি ঘুঁটি ঘরে নিলেই জিতবেন।	Angka dadu harus pas untuk finis. Bawa keempat pion ke finis untuk menang.	منزل تک پہنچنے کے لیے ٹھیک اتنا عدد لائیں۔ چاروں مہرے پہنچا کر جیتیں۔	يجب أن تطابق الرمية عدد المربعات المتبقية. أوصل قطعك الأربع لتفوز.
+3이 나왔어요. 결승까지 두 칸만 남아서 움직일 수 없어요. 다시 굴려 보세요.	You rolled a 3. Only two spaces remain, so the piece can’t move. Roll again.	3 आया। मंज़िल तक दो ही खाने बचे हैं, इसलिए मोहरा नहीं चल सकता। फिर से पासा फेंकें।	৩ উঠেছে। শেষ ঘর পর্যন্ত মাত্র দুই ঘর বাকি, তাই ঘুঁটি সরানো যাবে না। আবার ছক্কা ফেলুন।	Angka 3 muncul. Tinggal dua petak ke finis, jadi pion tidak bisa maju. Lempar lagi.	۳ آیا ہے۔ منزل تک صرف دو خانے باقی ہیں، اس لیے مہرہ نہیں چل سکتا۔ دوبارہ پاسا پھینکیں۔	ظهر الرقم ٣. بقي مربعان فقط حتى النهاية، لذا لا يمكن تحريك القطعة. ارمِ النرد مجددًا.
+2가 나왔어요. 남은 칸 수와 같아요. 말을 눌러 결승에 들어가세요!	You rolled a 2, exactly what you need. Tap the piece to finish!	2 आया, ठीक उतना ही जितना चाहिए। मंज़िल तक जाने के लिए मोहरे पर टैप करें!	২ উঠেছে, ঠিক যত ঘর বাকি। শেষ ঘরে নিতে ঘুঁটিতে চাপ দিন!	Angka 2 muncul, pas dengan sisa petak. Ketuk pion untuk mencapai finis!	۲ آیا ہے، بالکل جتنے خانے باقی ہیں۔ منزل تک جانے کے لیے مہرے کو دبائیں!	ظهر الرقم ٢، وهو العدد المطلوب. اضغط على القطعة لتصل إلى النهاية!
+딱 맞는 숫자가 나와서 결승에 도착했어요!	You rolled the exact number and reached the finish!	सही अंक आया और आप मंज़िल तक पहुँच गए!	ঠিক সংখ্যাটি উঠেছে, তাই আপনি শেষ ঘরে পৌঁছেছেন!	Angkanya pas dan pionmu sampai di finis!	بالکل درست عدد آیا اور آپ منزل تک پہنچ گئے!	حصلت على الرقم المطلوب ووصلت إلى النهاية!
+화살표가 표시된 말을 골라 주세요.	Choose a piece marked with arrows.	तीर के निशान वाला मोहरा चुनें।	তির চিহ্ন দেওয়া ঘুঁটি বাছুন।	Pilih pion yang ditandai panah.	تیر کے نشان والا مہرہ منتخب کریں۔	اختر قطعة عليها أسهم.
+{n}번 플레이어는 다음 차례에 6이 나와요!	Player {n} will roll a 6 next turn!	खिलाड़ी {n} की अगली बारी में 6 आएगा!	খেলোয়াড় {n}-এর পরের পালায় ৬ উঠবে!	Pemain {n} akan mendapat angka 6 di giliran berikutnya!	کھلاڑی {n} کی اگلی باری میں ۶ آئے گا!	سيحصل اللاعب {n} على ٦ في دوره التالي!
+{n}번 플레이어는 이번 차례에 6이 나와요!	Player {n} will roll a 6 this turn!	खिलाड़ी {n} की इस बारी में 6 आएगा!	খেলোয়াড় {n}-এর এই পালায় ৬ উঠবে!	Pemain {n} akan mendapat angka 6 pada giliran ini!	کھلاڑی {n} کی اس باری میں ۶ آئے گا!	سيحصل اللاعب {n} على ٦ في هذا الدور!
+출발 도움으로 6이 나왔어요. 출발할 말을 골라 주세요.	Starting assist rolled a 6. Choose a piece to start.	शुरुआत की मदद से 6 आया। बाहर निकालने के लिए मोहरा चुनें।	সহায়তায় ৬ উঠেছে। বের করার জন্য একটি ঘুঁটি বাছুন।	Bantuan mulai memberimu angka 6. Pilih pion untuk mulai.	آغاز کی مدد سے ۶ آیا۔ باہر نکالنے کے لیے ایک مہرہ منتخب کریں۔	منحتك مساعدة الانطلاق ٦. اختر قطعة لإخراجها.
+한 차례에 6이 세 번 나와 차례가 넘어갔어요.	Three sixes in one turn. Your turn is over.	एक बारी में तीन बार 6 आया। बारी खत्म हुई।	এক পালায় তিনবার ৬ উঠেছে। পালা শেষ।	Tiga kali dapat angka 6. Giliran berakhir.	ایک باری میں تین بار 6 آیا۔ باری ختم ہو گئی۔	ظهر الرقم 6 ثلاث مرات في دور واحد، فانتهى الدور.
+말 하나가 결승에 도착했어요!	One piece reached the finish!	एक मोहरा मंज़िल तक पहुँच गया!	একটি ঘুঁটি ঘরে পৌঁছেছে!	Satu pion sampai di finis!	ایک مہرہ منزل تک پہنچ گیا!	وصلت قطعة إلى خط النهاية!
+상대 말을 잡아 대기 자리로 돌려보냈어요.	You captured a piece and sent it back to its base.	आपने विरोधी का मोहरा काटकर उसे वापस घर भेज दिया।	আপনি প্রতিপক্ষের ঘুঁটি কেটে তার শুরুর ঘরে পাঠিয়েছেন।	Pion lawan tertangkap dan kembali ke pangkalnya.	آپ نے مخالف کا مہرہ پکڑ کر اسے اس کی جگہ واپس بھیج دیا۔	أسرت قطعة للخصم وأعدتها إلى قاعدتها.
+말 하나가 출발했어요.	One piece is on the board.	एक मोहरा बाहर आ गया।	একটি ঘুঁটি বোর্ডে বের হয়েছে।	Satu pion keluar ke papan.	ایک مہرہ باہر آ گیا۔	خرجت قطعة إلى اللوحة.
+ 한 번 더 굴려요.	 Roll again.	 फिर से पासा फेंकें।	 আবার ছক্কা ফেলুন।	 Lempar lagi.	 دوبارہ پاسا پھینکیں۔	 ارمِ مرة أخرى.
+움직일 수 있는 말이 없어요.	No piece can move.	कोई मोहरा नहीं चल सकता।	কোনো ঘুঁটি চালানো যাচ্ছে না।	Tidak ada pion yang bisa bergerak.	کوئی مہرہ نہیں چل سکتا۔	لا توجد قطعة يمكن تحريكها.
+말 네 개가 모두 결승에 도착했어요!	All four pieces reached the finish!	चारों मोहरे मंज़िल तक पहुँच गए!	চারটি ঘুঁটিই ঘরে পৌঁছেছে!	Keempat pion mencapai finis!	چاروں مہرے منزل تک پہنچ گئے!	وصلت القطع الأربع إلى خط النهاية!
+말을 옮겼어요.	Piece moved.	मोहरा चल दिया।	ঘুঁটি চালানো হয়েছে।	Pion telah bergerak.	مہرہ چل دیا گیا۔	تم تحريك القطعة.
+산호	Coral	मूँगा	প্রবাল	Koral	مرجانی	مرجاني
+노랑	Yellow	पीला	হলুদ	Kuning	پیلا	أصفر
+비취	Jade	हरा	সবুজ	Giok	سبز	أخضر
+보라	Purple	बैंगनी	বেগুনি	Ungu	جامنی	بنفسجي
+토끼	Rabbit	खरगोश	খরগোশ	Kelinci	خرگوش	أرنب
+곰	Bear	भालू	ভালুক	Beruang	ریچھ	دب
+고양이	Cat	बिल्ली	বিড়াল	Kucing	بلی	قطة
+병아리	Chick	चूज़ा	ছানা	Anak ayam	چوزہ	كتكوت
+여우	Fox	लोमड़ी	শিয়াল	Rubah	لومڑی	ثعلب
+판다	Panda	पांडा	পান্ডা	Panda	پانڈا	باندا
+개구리	Frog	मेंढक	ব্যাঙ	Katak	مینڈک	ضفدع
+문어	Octopus	ऑक्टोपस	অক্টোপাস	Gurita	آکٹوپس	أخطبوط
+남자	Man	लड़का	ছেলে	Pria	لڑکا	رجل
+여자	Woman	लड़की	মেয়ে	Wanita	لڑکی	امرأة
+로봇	Robot	रोबोट	রোবট	Robot	روبوٹ	روبوت
+외계인	Alien	एलियन	ভিনগ্রহী	Alien	خلائی مخلوق	كائن فضائي
+방장 기기에 연결 중	Connecting to the host	मेज़बान से जुड़ रहे हैं	আয়োজকের সঙ্গে যুক্ত হচ্ছে	Menghubungkan ke host	میزبان سے رابطہ ہو رہا ہے	جارٍ الاتصال بالمضيف
+같은 Wi-Fi나 핫스팟에 연결되어 있는지 확인하세요.	Check that you’re on the same Wi-Fi or hotspot.	देखें कि आप उसी Wi-Fi या हॉटस्पॉट से जुड़े हैं।	একই Wi-Fi বা হটস্পটে যুক্ত আছেন কি না দেখুন।	Pastikan Wi-Fi atau hotspot yang digunakan sama.	یقینی بنائیں کہ آپ اسی Wi-Fi یا ہاٹ اسپاٹ پر ہیں۔	تأكد من اتصالك بنفس شبكة Wi-Fi أو نقطة الاتصال.
+플레이어 아이콘을 선택하세요.	Choose your player icon.	अपना खिलाड़ी आइकन चुनें।	আপনার খেলোয়াড় আইকন বাছুন।	Pilih ikon pemainmu.	اپنا کھلاڑی آئیکن منتخب کریں۔	اختر أيقونة لاعبك.
+루도 게임판	Ludo board	लूडो बोर्ड	লুডোর বোর্ড	Papan Ludo	لوڈو بورڈ	لوحة اللودو
+움직일 말	Pieces you can move	चलने वाले मोहरे	চালানো যায় এমন ঘুঁটি	Pion yang bisa digerakkan	چلنے والے مہرے	القطع المتاحة للتحريك
+이미 다른 브라우저에서 참가했어요	Already joined in another browser	दूसरे ब्राउज़र में पहले से जुड़े हैं	অন্য ব্রাউজারে আগেই যোগ দিয়েছেন	Sudah bergabung di browser lain	دوسرے براؤزر میں پہلے سے شامل ہیں	انضممت بالفعل من متصفح آخر
+먼저 참가한 브라우저 탭을 닫고 다시 연결해 주세요.	Close the other tab, then reconnect.	पहला ब्राउज़र टैब बंद करके फिर जुड़ें।	আগের ব্রাউজার ট্যাব বন্ধ করে আবার যুক্ত হন।	Tutup tab yang lain, lalu sambungkan lagi.	دوسرا ٹیب بند کر کے دوبارہ جڑیں۔	أغلق علامة التبويب الأخرى، ثم أعد الاتصال.
+초대가 끝났어요	Invite ended	निमंत्रण खत्म हो गया	আমন্ত্রণ শেষ হয়েছে	Undangan berakhir	دعوت ختم ہو گئی	انتهت الدعوة
+방장에게 다시 초대해 달라고 해 주세요.	Ask the host to invite you again.	मेज़बान से दोबारा बुलाने को कहें।	আয়োজককে আবার আমন্ত্রণ দিতে বলুন।	Minta host mengundangmu lagi.	میزبان سے دوبارہ دعوت دینے کو کہیں۔	اطلب من المضيف دعوتك مرة أخرى.
+연결이 끊겼어요	Connection lost	कनेक्शन टूट गया	সংযোগ বিচ্ছিন্ন হয়েছে	Koneksi terputus	رابطہ ٹوٹ گیا	انقطع الاتصال
+방장과 같은 Wi-Fi나 핫스팟에 연결되어 있는지 확인해 주세요. 자동으로 다시 연결을 시도해요.	Join the host’s Wi-Fi or hotspot. We’ll try to reconnect.	मेज़बान के Wi-Fi या हॉटस्पॉट से जुड़ें। हम फिर से जुड़ने की कोशिश करेंगे।	আয়োজকের Wi-Fi বা হটস্পটে যুক্ত হন। আবার সংযোগের চেষ্টা হবে।	Gunakan Wi-Fi atau hotspot host. Koneksi akan dicoba lagi.	میزبان کے Wi-Fi یا ہاٹ اسپاٹ سے جڑیں۔ ہم دوبارہ رابطے کی کوشش کریں گے۔	اتصل بشبكة المضيف أو نقطة اتصاله. سنحاول إعادة الاتصال.
+참가했어요	You’re in!	आप जुड़ गए!	আপনি যোগ দিয়েছেন!	Kamu sudah bergabung!	آپ شامل ہو گئے!	انضممت!
+방장이 게임을 시작할 때까지 잠시 기다려 주세요.	Wait for the host to start the game.	मेज़बान के खेल शुरू करने तक इंतज़ार करें।	আয়োজক খেলা শুরু করা পর্যন্ত অপেক্ষা করুন।	Tunggu sampai host memulai gim.	میزبان کے کھیل شروع کرنے کا انتظار کریں۔	انتظر حتى يبدأ المضيف اللعبة.
+승리했어요!	You won!	आप जीत गए!	আপনি জিতেছেন!	Kamu menang!	آپ جیت گئے!	لقد فزت!
+{n}번 {name} 승리!	{n} · {name} wins!	{n} · {name} जीत गया!	{n} · {name} জিতেছে!	{n} · {name} menang!	{n} · {name} جیت گیا!	فاز {name} · {n}!
+방장이 게임을 잠시 멈췄어요	The host paused the game	मेज़बान ने खेल रोका है	আয়োজক খেলা থামিয়েছেন	Host menjeda gim	میزبان نے کھیل روک دیا	أوقف المضيف اللعبة مؤقتًا
+{n}번 플레이어가 1위예요!	Player {n} takes first place!	खिलाड़ी {n} पहले स्थान पर है!	খেলোয়াড় {n} প্রথম হয়েছেন!	Pemain {n} meraih juara pertama!	کھلاڑی {n} پہلے نمبر پر ہے!	أحرز اللاعب {n} المركز الأول!
+계속하면 나머지 플레이어의 순위를 정해요.	Keep playing to decide the remaining places.	बाकी खिलाड़ियों की रैंक तय करने के लिए खेल जारी रखें।	বাকি খেলোয়াড়দের স্থান ঠিক করতে খেলা চালিয়ে যান।	Lanjutkan untuk menentukan peringkat pemain lainnya.	باقی کھلاڑیوں کی درجہ بندی کے لیے کھیل جاری رکھیں۔	واصلوا اللعب لتحديد مراكز بقية اللاعبين.
+순위전 계속	Play for remaining places	बाकी रैंक के लिए खेलें	বাকি স্থানের জন্য খেলুন	Lanjutkan perebutan peringkat	باقی مقامات کے لیے کھیلیں	واصلوا لتحديد المراكز
+여기서 종료	End game here	खेल यहीं समाप्त करें	এখানেই খেলা শেষ করুন	Akhiri gim di sini	کھیل یہیں ختم کریں	أنهوا المباراة هنا
+방장이 순위전을 계속할지 결정하고 있어요.	The host is deciding whether to play for the remaining places.	मेज़बान तय कर रहे हैं कि बाकी रैंक के लिए खेल जारी रहेगा या नहीं।	বাকি স্থানের জন্য খেলা চলবে কি না, আয়োজক ঠিক করছেন।	Host sedang memutuskan apakah perebutan peringkat dilanjutkan.	میزبان طے کر رہا ہے کہ باقی مقامات کے لیے کھیل جاری رہے گا یا نہیں۔	يقرر المضيف ما إذا كان اللعب سيستمر لتحديد بقية المراكز.
+순위 결정 중	Deciding places	रैंक तय हो रही है	স্থান ঠিক হচ্ছে	Menentukan peringkat	درجہ بندی جاری ہے	جارٍ تحديد المراكز
+모든 순위가 확정됐어요!	All places are final!	सभी रैंक तय हो गई हैं!	সব স্থান ঠিক হয়েছে!	Semua peringkat sudah ditentukan!	تمام مقامات طے ہو گئے!	تم تحديد جميع المراكز!
+1위	1st place	पहला स्थान	প্রথম স্থান	Juara 1	پہلا مقام	المركز ١
+{rank}위	Place {rank}	स्थान {rank}	স্থান {rank}	Peringkat {rank}	مقام {rank}	المركز {rank}
+{n}번 {name} · {rank}위	{n} {name} · #{rank}	{n} {name} · स्थान {rank}	{n} {name} · স্থান {rank}	{n} {name} · #{rank}	{n} {name} · مقام {rank}	{n} {name} · المركز {rank}
+방장이 게임을 계속하면 다시 할 수 있어요.	You can play again when the host resumes.	मेज़बान खेल जारी करेंगे तो आप फिर खेल सकेंगे।	আয়োজক চালু করলে আবার খেলতে পারবেন।	Kamu bisa bermain lagi saat host melanjutkan.	میزبان کے کھیل جاری کرنے پر آپ دوبارہ کھیل سکیں گے۔	يمكنك اللعب مجددًا عندما يتابع المضيف.
+말이 이동 중이에요.	A piece is moving.	एक मोहरा चल रहा है।	একটি ঘুঁটি চলছে।	Satu pion sedang bergerak.	ایک مہرہ چل رہا ہے۔	إحدى القطع تتحرك.
+내 이름 옆의 주사위를 눌러 주세요.	Tap the dice next to your name.	अपने नाम के पास का पासा दबाएँ।	নিজের নামের পাশের ছক্কায় চাপ দিন।	Ketuk dadu di samping namamu.	اپنے نام کے ساتھ والا پاسا دبائیں۔	اضغط النرد بجوار اسمك.
+내 차례	Your turn	आपकी बारी	আপনার পালা	Giliranmu	آپ کی باری	دورك
+{n}번 {name} 차례	{n} · {name}’s turn	{n} · {name} की बारी	{n} · {name}-এর পালা	Giliran {n} · {name}	{n} · {name} کی باری	دور {name} · {n}
+차례를 기다려 주세요.	Wait for your turn.	अपनी बारी का इंतज़ार करें।	আপনার পালার অপেক্ষা করুন।	Tunggu giliranmu.	اپنی باری کا انتظار کریں۔	انتظر دورك.
+{n}번 말	Piece {n}	मोहरा {n}	ঘুঁটি {n}	Pion {n}	مہرہ {n}	القطعة {n}
+나	you	आप	আপনি	kamu	آپ	أنت
+현재 차례 · 굴리기	Your turn · Roll	आपकी बारी · पासा फेंकें	আপনার পালা · ছক্কা ফেলুন	Giliranmu · Lempar	آپ کی باری · پاسا پھینکیں	دورك · ارمِ النرد
+초대 QR 코드를 찍어 주세요	Scan an invite QR code	निमंत्रण का QR कोड स्कैन करें	আমন্ত্রণের QR কোড স্ক্যান করুন	Pindai kode QR undangan	دعوت کا QR کوڈ اسکین کریں	امسح رمز QR للدعوة
+방장에게 ‘다른 기기로 초대’를 눌러 달라고 해 주세요.	Ask the host to choose ‘Invite another device’.	मेज़बान से ‘दूसरे डिवाइस को बुलाएँ’ चुनने को कहें।	আয়োজককে ‘অন্য ডিভাইসে আমন্ত্রণ’ বেছে নিতে বলুন।	Minta host memilih ‘Undang perangkat lain’.	میزبان سے ‘دوسرے آلے کو دعوت دیں’ منتخب کرنے کو کہیں۔	اطلب من المضيف اختيار «دعوة جهاز آخر».
+광고 개인정보 설정	Ad privacy options	विज्ञापन गोपनीयता विकल्प	বিজ্ঞাপনের গোপনীয়তা সেটিংস	Privasi iklan	اشتہارات کی رازداری کے اختیارات	خيارات خصوصية الإعلانات
+개인정보처리방침	Privacy Policy	गोपनीयता नीति	গোপনীয়তা নীতি	Kebijakan Privasi	رازداری کی پالیسی	سياسة الخصوصية
+온라인 대전	Online match	ऑनलाइन मुकाबला	অনলাইন ম্যাচ	Pertandingan online	آن لائن مقابلہ	مباراة عبر الإنترنت
+Android 앱에서 이용할 수 있어요.	Available in the Android app.	Android ऐप में उपलब्ध है।	Android অ্যাপে পাওয়া যায়।	Tersedia di aplikasi Android.	Android ایپ میں دستیاب ہے۔	متاح في تطبيق Android.
+1대1 온라인 대전	One-on-one online match	एक बनाम एक ऑनलाइन मैच	এক বনাম এক অনলাইন ম্যাচ	Pertandingan online satu lawan satu	ایک کے مقابلے میں ایک	مباراة فردية عبر الإنترنت
+상대 찾기	Find an opponent	प्रतिद्वंद्वी खोजें	প্রতিপক্ষ খুঁজুন	Cari lawan	حریف تلاش کریں	البحث عن منافس
+대전 신청 받기	Receive invitations	निमंत्रण स्वीकार करें	আমন্ত্রণ গ্রহণ করুন	Terima undangan	دعوتیں وصول کریں	استقبال الدعوات
+연결 중	Connecting…	कनेक्ट हो रहा है…	সংযোগ হচ্ছে…	Menghubungkan…	رابطہ ہو رہا ہے…	جارٍ الاتصال…
+응답 대기 중	Waiting for a reply…	जवाब का इंतज़ार…	উত্তরের অপেক্ষায়…	Menunggu jawaban…	جواب کا انتظار…	في انتظار الرد…
+대전 준비	Match setup	मैच की तैयारी	ম্যাচের প্রস্তুতি	Persiapan pertandingan	مقابلے کی تیاری	الاستعداد للمباراة
+켜짐	On	चालू	চালু	Aktif	چالو	مفعّل
+꺼짐	Off	बंद	বন্ধ	Nonaktif	بند	متوقف
+재연결 중	Reconnecting…	फिर जुड़ रहे हैं…	আবার সংযোগ হচ্ছে…	Menghubungkan kembali…	دوبارہ رابطہ ہو رہا ہے…	جارٍ إعادة الاتصال…
+상대 준비 대기 중	Waiting for your opponent…	प्रतिद्वंद्वी का इंतज़ार…	প্রতিপক্ষের অপেক্ষায়…	Menunggu lawan siap…	حریف کا انتظار…	في انتظار استعداد المنافس…
+미니어처를 선택하세요	Choose your miniature	अपनी आकृति चुनें	আপনার মূর্তি বাছুন	Pilih miniatur Anda	اپنا مہرہ منتخب کریں	اختر مجسّمك
+준비 완료	Ready	तैयार	প্রস্তুত	Siap	تیار	جاهز
+대전 신청	Match invitation	मैच का निमंत्रण	ম্যাচের আমন্ত্রণ	Undangan pertandingan	مقابلے کی دعوت	دعوة للمباراة
+수락	Accept	स्वीकारें	গ্রহণ করুন	Terima	قبول کریں	قبول
+거절	Decline	अस्वीकार करें	প্রত্যাখ্যান করুন	Tolak	انکار کریں	رفض
+네트워크를 확인하세요	Check your connection	अपना कनेक्शन जाँचें	আপনার সংযোগ যাচাই করুন	Periksa koneksi Anda	اپنا کنکشن چیک کریں	تحقق من اتصالك
+상대를 찾는 중	Searching for opponents…	प्रतिद्वंद्वी खोज रहे हैं…	প্রতিপক্ষ খোঁজা হচ্ছে…	Mencari lawan…	حریف تلاش ہو رہے ہیں…	جارٍ البحث عن منافسين…
+대전 신청 대기 중	Waiting for invitations…	निमंत्रण का इंतज़ार…	আমন্ত্রণের অপেক্ষায়…	Menunggu undangan…	دعوت کا انتظار…	في انتظار الدعوات…
+신청이 종료됐어요	Invitation ended	निमंत्रण समाप्त	আমন্ত্রণ শেষ	Undangan berakhir	دعوت ختم ہوگئی	انتهت الدعوة
+대전 종료	End match	मैच समाप्त	ম্যাচ শেষ	Akhiri pertandingan	مقابلہ ختم کریں	إنهاء المباراة
+상대가 대전을 떠났어요.	Your opponent left the match.	प्रतिद्वंद्वी मैच छोड़ गया।	প্রতিপক্ষ ম্যাচ ছেড়ে গেছে।	Lawan telah keluar.	حریف مقابلہ چھوڑ گیا ہے۔	غادر المنافس المباراة.
+나가면 온라인 대전이 종료돼요.	Leaving ends this online match.	बाहर जाने पर ऑनलाइन मैच समाप्त होगा।	বের হলে অনলাইন ম্যাচ শেষ হবে।	Keluar akan mengakhiri pertandingan online.	باہر نکلنے پر آن لائن مقابلہ ختم ہوگا۔	ستؤدي المغادرة إلى إنهاء المباراة.
+내 자리 · {n}번	Your seat · {n}	आपकी सीट · {n}	আপনার আসন · {n}	Kursi Anda · {n}	آپ کی نشست · {n}	مقعدك · {n}
+방 정원	Room capacity	कमरे की क्षमता	ঘরের আসনসংখ্যা	Kapasitas ruang	کمرے کی گنجائش	سعة الغرفة
+2명 이상 모이면 방장이 시작할 수 있어요.	The host can start with at least two players.	दो खिलाड़ी होने पर मेज़बान खेल शुरू कर सकता है।	দুজন খেলোয়াড় হলেই আয়োজক শুরু করতে পারেন।	Tuan rumah bisa mulai setelah ada dua pemain.	دو کھلاڑی ہونے پر میزبان کھیل شروع کر سکتا ہے۔	يمكن للمضيف البدء عند وجود لاعبين على الأقل.
+방 만들기	Create room	कमरा बनाएँ	ঘর তৈরি করুন	Buat ruang	کمرہ بنائیں	إنشاء غرفة
+대기방	Waiting room	प्रतीक्षा कक्ष	অপেক্ষার ঘর	Ruang tunggu	انتظار گاہ	غرفة الانتظار
+빈자리	Empty seat	खाली जगह	খালি আসন	Kursi kosong	خالی نشست	مقعد شاغر
+방장	Host	मेज़बान	আয়োজক	Tuan rumah	میزبان	المضيف
+초대 링크 생성	Create invite link	निमंत्रण लिंक बनाएँ	আমন্ত্রণ লিঙ্ক তৈরি করুন	Buat tautan undangan	دعوتی لنک بنائیں	إنشاء رابط دعوة
+초대 링크	Invite link	निमंत्रण लिंक	আমন্ত্রণ লিঙ্ক	Tautan undangan	دعوتی لنک	رابط الدعوة
+플레이어 추가	Add player	खिलाड़ी जोड़ें	খেলোয়াড় যোগ করুন	Tambah pemain	کھلاڑی شامل کریں	إضافة لاعب
+컴퓨터 추가	Add computer	कंप्यूटर जोड़ें	কম্পিউটার যোগ করুন	Tambah komputer	کمپیوٹر شامل کریں	إضافة لاعب آلي
+자리 비우기	Remove from room	जगह खाली करें	আসন খালি করুন	Kosongkan kursi	نشست خالی کریں	إخلاء المقعد
+앱으로 연결	Open in app	ऐप में खोलें	অ্যাপে খুলুন	Buka di aplikasi	ایپ میں کھولیں	فتح في التطبيق
+웹으로 연결	Open in browser	ब्राउज़र में खोलें	ব্রাউজারে খুলুন	Buka di peramban	براؤزر میں کھولیں	فتح في المتصفح
+링크 복사	Copy link	लिंक कॉपी करें	লিঙ্ক কপি করুন	Salin tautan	لنک کاپی کریں	نسخ الرابط
+입장할 수 없는 방이에요	Room unavailable	कमरा उपलब्ध नहीं है	ঘরটি উপলভ্য নয়	Ruang tidak tersedia	کمرہ دستیاب نہیں	الغرفة غير متاحة
+빈자리가 있는 대기방에 참가해 주세요.	Join a waiting room with an open seat.	खाली जगह वाला कमरा चुनें।	খালি আসন আছে এমন ঘরে যোগ দিন।	Masuk ke ruang yang masih memiliki kursi kosong.	خالی نشست والے کمرے میں شامل ہوں۔	انضم إلى غرفة انتظار فيها مقعد شاغر.
+빈 방을 찾는 중	Looking for open rooms…	खाली कमरे खोज रहे हैं…	খালি ঘর খোঁজা হচ্ছে…	Mencari ruang yang tersedia…	خالی کمرے تلاش ہو رہے ہیں…	جارٍ البحث عن غرف متاحة…
+방에 참가할까요?	Join this room?	इस कमरे में शामिल हों?	এই ঘরে যোগ দেবেন?	Masuk ke ruang ini?	اس کمرے میں شامل ہوں؟	هل تريد الانضمام إلى الغرفة؟
+참가하기	Join	शामिल हों	যোগ দিন	Gabung	شامل ہوں	انضمام
+닉네임	Nickname	उपनाम	ডাকনাম	Nama panggilan	عرفی نام	الاسم المستعار
+닉네임을 입력하세요	Enter your nickname	अपना उपनाम दर्ज करें	আপনার ডাকনাম লিখুন	Masukkan nama panggilan	اپنا عرفی نام درج کریں	أدخل اسمك المستعار
+빈자리를 눌러 컴퓨터를 추가하세요.	Tap an empty seat to add a computer.	कंप्यूटर खिलाड़ी जोड़ने के लिए खाली सीट पर टैप करें।	কম্পিউটার খেলোয়াড় যোগ করতে খালি আসনে ট্যাপ করুন।	Ketuk kursi kosong untuk menambahkan pemain komputer.	کمپیوٹر کھلاڑی شامل کرنے کے لیے خالی نشست پر ٹیپ کریں۔	اضغط على مقعد فارغ لإضافة لاعب آلي.
+빈자리를 눌러 참가자를 추가하세요.	Tap an empty seat to add a player.	खिलाड़ी जोड़ने के लिए खाली सीट दबाएँ।	খেলোয়াড় যোগ করতে খালি আসনে চাপুন।	Ketuk kursi kosong untuk menambah pemain.	کھلاڑی شامل کرنے کے لیے خالی نشست دبائیں۔	اضغط على مقعد فارغ لإضافة لاعب.
+{name} · {rank}위	{name} · Rank {rank}	{name} · स्थान {rank}	{name} · স্থান {rank}	{name} · Peringkat {rank}	{name} · درجہ {rank}	{name} · المرتبة {rank}
+자동 진행까지 {n}초	Auto-play in {n}s	{n} सेकंड में ऑटो चाल	{n} সেকেন্ডে স্বয়ংক্রিয় চাল	Otomatis dalam {n} dtk	{n} سیکنڈ میں خودکار چال	لعب تلقائي خلال {n} ث
+컴퓨터와 바로 시작	Quick match vs computer	कंप्यूटर से तुरंत खेलें	কম্পিউটারের সঙ্গে এখনই খেলুন	Langsung lawan komputer	کمپیوٹر کے ساتھ فوراً کھیلیں	العب فورًا ضد الكمبيوتر
+같이 하기	Play together	साथ खेलें	একসঙ্গে খেলুন	Main bersama	مل کر کھیلیں	العبوا معًا
+기본 출발	Classic start	सामान्य शुरुआत	সাধারণ শুরু	Mulai klasik	روایتی آغاز	بداية تقليدية
+한 말 출발	Start with one piece out	एक मोहरा बाहर से शुरू	একটি ঘুঁটি বের করে শুরু	Mulai dengan satu pion di papan	ایک مہرہ باہر رکھ کر آغاز	ابدأ بقطعة على المسار
+첫 완주로 종료	End at first place	पहला स्थान तय होते ही खत्म	প্রথম স্থান ঠিক হলেই শেষ	Berakhir saat ada juara pertama	پہلی پوزیشن طے ہوتے ہی ختم	تنتهي عند تحديد المركز الأول
+전체 순위 결정	Play for all places	सभी स्थान तय करें	সব স্থান ঠিক করুন	Main hingga semua peringkat ditentukan	تمام پوزیشنوں کے لیے کھیلیں	العب لتحديد جميع المراكز
+같은 구성으로 다시 하기	Rematch	फिर से खेलें	আবার খেলুন	Tanding ulang	دوبارہ کھیلیں	العب مجددًا
+대전 나가기	Leave match	मैच छोड़ें	ম্যাচ ছাড়ুন	Keluar dari pertandingan	میچ چھوڑیں	غادر المباراة
+대전에서 나갔어요	You left the match	आपने मैच छोड़ दिया	আপনি ম্যাচ ছেড়ে গেছেন	Kamu keluar dari pertandingan	آپ میچ چھوڑ چکے ہیں	لقد غادرت المباراة
+나가면 컴퓨터가 내 자리를 이어서 플레이해요.	If you leave, the computer will take over your seat.	अगर आप जाते हैं, तो कंप्यूटर आपकी जगह खेलेगा।	আপনি চলে গেলে কম্পিউটার আপনার হয়ে খেলবে।	Jika kamu keluar, komputer akan mengambil alih tempatmu.	اگر آپ چلے گئے تو کمپیوٹر آپ کی جگہ کھیلے گا۔	إذا غادرت، سيلعب الكمبيوتر مكانك.
+자동으로 말을 옮겨요.	Moving a piece automatically.	मोहरा अपने आप चलेगा।	ঘুঁটি নিজে থেকেই চলবে।	Pion bergerak otomatis.	مہرہ خود بخود چلے گا۔	ستتحرك القطعة تلقائيًا.
+출발 도움으로 6이 나왔어요.	Starting assist rolled a 6.	शुरुआत की मदद से 6 आया।	শুরুর সহায়তায় ৬ উঠেছে।	Bantuan mulai memberimu angka 6.	آغاز کی مدد سے ۶ آیا۔	منحتك مساعدة الانطلاق ٦.
+나가면 대기방에서 내 자리가 비어요.	Leaving frees up your seat in the lobby.	जाने पर लॉबी में आपकी जगह खाली हो जाएगी।	চলে গেলে অপেক্ষার ঘরে আপনার আসন খালি হবে।	Keluar akan mengosongkan tempatmu di lobi.	جانے پر لابی میں آپ کی جگہ خالی ہو جائے گی۔	ستصبح مقعدك في الردهة شاغرًا عند المغادرة.
+같이 하기 · 같은 기기 / QR	Play together · One device / QR	साथ खेलें · एक डिवाइस / QR	একসঙ্গে খেলুন · এক ডিভাইস / QR	Main bersama · Satu perangkat / QR	ساتھ کھیلیں · ایک آلہ / QR	العبوا معًا · جهاز واحد / QR
+온라인 대전 · 공개방	Online play · Public rooms	ऑनलाइन खेल · सार्वजनिक कमरे	অনলাইন খেলা · সর্বজনীন রুম	Main online · Ruang publik	آن لائن کھیل · عوامی کمرے	لعب عبر الإنترنت · غرف عامة
+방 나가기	Leave room	कमरा छोड़ें	রুম ছাড়ুন	Keluar dari ruang	کمرہ چھوڑیں	مغادرة الغرفة
+방을 닫을까요?	Close the room?	कमरा बंद करें?	রুম বন্ধ করবেন?	Tutup ruang?	کمرہ بند کریں؟	هل تريد إغلاق الغرفة؟
+방을 닫으면 참가자도 나가요.	Closing the room disconnects the other players.	कमरा बंद करने पर बाकी खिलाड़ी भी बाहर हो जाएँगे।	রুম বন্ধ করলে বাকিরাও বের হয়ে যাবেন।	Menutup ruang akan memutus koneksi pemain lain.	کمرہ بند کرنے سے دوسرے کھلاڑی بھی نکل جائیں گے۔	سيؤدي إغلاق الغرفة إلى خروج اللاعبين الآخرين.
+방 닫기	Close room	कमरा बंद करें	রুম বন্ধ করুন	Tutup ruang	کمرہ بند کریں	إغلاق الغرفة
+{name}님의 연결을 기다리는 중	Waiting for {name} to reconnect	{name} के फिर जुड़ने का इंतज़ार है	{name}-এর ফের সংযোগের অপেক্ষায়	Menunggu {name} terhubung kembali	{name} کے دوبارہ جڑنے کا انتظار ہے	بانتظار عودة اتصال {name}
+초대 링크 닫기	Close invite link	निमंत्रण लिंक बंद करें	আমন্ত্রণ লিংক বন্ধ করুন	Tutup tautan undangan	دعوتی لنک بند کریں	إغلاق رابط الدعوة
