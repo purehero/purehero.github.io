@@ -41,8 +41,10 @@ export function home(saved) {
 }
 export function setup() {
   const {size, level} = options;
-  const descriptions = t(['여러 후보 중에서 수를 고릅니다.', '집과 세력을 살피고 단수에 대응합니다.', '상대의 응수와 그다음 수까지 읽습니다.'],
-    ['Chooses from several possible moves.', 'Balances territory, influence and threats.', 'Reads your response and the next move.']);
+  const descriptions = t(['위험한 돌을 살리고 상대 돌을 잡는 연습에 좋습니다.',
+    'AI가 형세를 판단하고 상대의 응수를 읽습니다.', 'AI가 여러 갈래의 수순을 더 깊이 읽습니다.'],
+    ['Practise saving and capturing stones.', 'The AI evaluates the board and reads possible replies.',
+      'The AI explores more variations and reads further ahead.']);
   return `<section class="panel center">
     <h1>${t('컴퓨터 대국','Play computer')}</h1>
     <h3>${t('바둑판 크기','Board size')}</h3>
@@ -52,7 +54,8 @@ export function setup() {
     <div class="row">${levels().slice(0,3).map((text, i) =>
       `<button data-action="level" data-value="${i+1}" aria-pressed="${i + 1 === level}">${text}</button>`).join('')}</div>
     <p class="description">${descriptions[level - 1]}</p>
-    <div class="rule">${t('내가 흑으로 먼저 둡니다 · 백 덤 6.5집','You play Black first · White +6.5')}</div>
+    <div class="rule">${t('내가 흑으로 먼저 둡니다 · 백 덤 6.5집','You play Black first · White +6.5')}
+      ${level > 1 ? '<br><small>' + t('KataGo 신경망 · 첫 실행 시 약 3.7 MB', 'KataGo network · 3.7 MB on first use') + '</small>' : ''}</div>
     <button class="primary" data-action="start">${icon('play')}${t('대국 시작','Start game')}</button></section>`;
 }
 export function chapters() {
@@ -96,6 +99,9 @@ export function help() {
     'Two passes end the game. Your stones and the empty territory you surround count toward your area. White gets 6.5 komi. Capture dead stones before passing.')}</p>
     <p>${t('착수 확인을 켜면 위치를 고른 뒤 같은 곳을 다시 누르거나 착수 버튼을 눌러 확정합니다. 방향키와 Enter로도 둘 수 있습니다.',
     'With confirmation on, tap the same point twice or press Play stone to confirm. You can also use the arrow keys and Enter.')}</p>
+    <p>${t('중급과 고급은 브라우저에서 직접 수를 읽습니다. 모델을 불러오지 못하면 기본 AI가 대신 둡니다.',
+    'Medium and Hard run locally in your browser. If the model is unavailable, the basic AI takes over.')}<br>
+    <a href="https://katagotraining.org/network_license/" target="_blank" rel="noopener noreferrer">KataGo g170 · b10c128 · CC0</a></p>
     <p>${t('온라인은 19줄, 각자 1분에 한 수마다 10초를 더합니다. 연결을 다시 시도하는 동안에도 시계는 흐릅니다.',
     'Online games use 19×19 boards and one minute per player, plus 10 seconds per move. Clocks continue during reconnection.')}</p>
     <div class="options"><button class="line" data-action="credits">${t('문제 출처','Puzzle credits')}</button>

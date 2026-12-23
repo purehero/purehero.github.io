@@ -1,5 +1,7 @@
-// Stone Bay computer.gd, evaluated off the main thread. Only the final move
-// crosses back to the UI. Each group shares its liberties and number of eyes.
+import {PASS} from './rules.mjs';
+import {search} from './search.mjs';
+
+// Lightweight reader for the introductory level and browsers without SIMD.
 function position(b) {
   const chains = [], eyes = new Map(), territory = new Set();
   const {cells, adjacent, size} = b;
@@ -82,8 +84,8 @@ export function candidates(b) {
   const {chains, eyes, territory, opening} = position(b), options = [];
   const trial = b.copy();
   for (let p = 0; p < b.cells.length; ++p) {
-    if (b.cells[p] || territory.has(p)) continue;
-    let allies = 0, rivals = 0, saved = 0, weak = 0, attack = 0;
+    if (b.cells[p]) continue;
+    let allies = 0, rivals = 0, saved = 0, weak = 0, attack = 0, threatened = 0;
     const touched = new Set();
     for (const q of b.adjacent[p]) {
       const group = chains[q];
@@ -95,29 +97,36 @@ export function candidates(b) {
         if (group.liberties === 2) weak++;
       } else {
         rivals++;
-        if (group.liberties === 2) attack += group.size;
+        if (group.liberties === 2) { attack += group.size; threatened++; }
       }
     }
     if (eyes.get(p) === b.turn && !saved) continue;
     if (!trial.play(p)) continue;
     const captured = trial.captured.length;
     const {group, free} = trial.region(p);
+    // A capture followed by a larger immediate recapture is a snapback.
+    // A genuine ko is different because recapture is illegal there.
+    const snapback = free.size === 1 && captured && group.size > captured &&
+      trial.copy().play(free.values().next().value);
     // Discard the hypothetical move while retaining the parent's superko set.
     trial.history.delete(trial.key());
     trial.cells.set(b.cells);
     trial.turn = b.turn;
     trial.taken[b.turn] -= captured;
     trial.moves.pop();
-    if (eyes.has(p) && !saved && !captured || free.size === 1 && !captured) continue;
+    if (snapback || (free.size === 1 && !captured)) continue;
+    if (!saved && !captured && (eyes.has(p) || territory.has(p))) continue;
     let value = shapeValue(b, p, opening);
     if (allies || rivals) value -= opening ? 3.5 : 1;
     if (allies >= 2 && rivals) value += 5;
     if (rivals >= 2 && free.size >= 2) value += 4;
     if (saved || captured) value = Math.max(value, 0);
-    value += 16 * captured + 12 * saved + 3 * weak + 3 * Math.min(attack, 5);
+    value += 16 * captured + 14 * saved + 3 * weak + 3 * Math.min(attack, 5);
+    if (threatened >= 2) value += 10;
+    if (saved && free.size >= 3) value += 5;
     if (free.size === 1) value -= 5 * group.size;
     else if (free.size === 2) value -= 1.5;
-    if (value >= 1) options.push({value, p});
+    if (value >= 1 || captured || saved || (allies && rivals)) options.push({value, p});
   }
   return options.sort((a, b) => b.value - a.value);
 }
@@ -135,17 +144,21 @@ function replyCost(b, p) {
   return worst;
 }
 
-export function choose(board, level, random = Math.random) {
-  if (board.winner) return -1;
-  if (board.moves.at(-1) === -1) {
+export function choose(board, level, random = Math.random, options = {}) {
+  if (board.winner) return PASS;
+  if (board.moves.at(-1) === PASS) {
     const score = board.area();
-    if (score[board.turn] > score[3 - board.turn] ||
-        board.moves.length >= Math.round(1.73 * board.cells.length)) return -1;
+    if (score[board.turn] > score[3 - board.turn]) return PASS;
   }
+  if (level > 1 && options.evaluate) return search(board, options.evaluate, level, random, options);
   const top = candidates(board).slice(0, level === 3 ? 6 : 12);
-  if (!top.length) return -1;
-  if (level === 1) return top[Math.floor(random() * top.length)].p;
-  let best = -Infinity, move = -1;
+  if (!top.length) return PASS;
+  if (level === 1) {
+    // Vary comparable moves without occasionally ignoring a large capture.
+    const close = top.slice(0, 4).filter(m => m.value >= top[0].value - 1.5);
+    return close[Math.floor(random() * close.length)].p;
+  }
+  let best = -Infinity, move = PASS;
   for (const {value, p} of top) {
     const score = value + random() * .8 - (level === 3 ? .8 * replyCost(board, p) : 0);
     if (score > best) { move = p; best = score; }

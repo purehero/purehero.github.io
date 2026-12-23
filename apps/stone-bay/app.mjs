@@ -3,12 +3,13 @@ import {Board, Problem, PASS, RESIGN, SIZES} from './rules.mjs';
 import {Session} from './session.mjs';
 import {validName} from './network.mjs';
 import {t, options, saveOptions, record, positions, solved, counts, saveProgress, setLocale, stoneSound} from './preferences.mjs';
-import {top, home, setup, online, chapters, puzzleList, help, credits, lobby} from './screens.mjs';
-import {mount, renderGame, updateClocks} from './gameview.mjs';
+import {top, home, setup, online, chapters, puzzleList, help, credits, lobby} from './screens.mjs?v=2';
+import {mount, renderGame, updateClocks} from './gameview.mjs?v=2';
+import {choose} from './computer.mjs?v=2';
 
 const storage = 'bay.computer.v1';
 let page = 'home', data, play = null, session = null, live = false;
-let worker, timer, goban, pendingAction, lastCount = 0;
+let worker, timer, pendingReply, goban, pendingAction, lastCount = 0;
 const close = () => $('dialog').close();
 function savedGame() {
   const save = read(storage, null);
@@ -23,10 +24,42 @@ function question(title, description, ok, run) {
     <button class="line" data-action="dismiss">${t('취소','Cancel')}</button>
     <button class="primary" data-action="confirm">${ok}</button></div>`, t('닫기', 'Close'));
 }
-function stopCPU() {
-  clearTimeout(timer);
+function stopWorker() {
   worker?.terminate();
   worker = null;
+}
+function stopCPU() {
+  stopWorker();
+  clearTimeout(timer);
+  pendingReply = null;
+}
+function prepareCPU() {
+  if (worker || options.level === 1 || play.basic) return;
+  try {
+    const next = new Worker(new URL('./think.mjs?v=2', import.meta.url), {type:'module'});
+    worker = next;
+    play.loading = true;
+    next.onmessage = ({data}) => {
+      if (worker !== next) return;
+      if (typeof data?.ready === 'boolean') {
+        play.loading = false;
+        play.basic = !data.ready;
+        if (play.thinking || play.basic) render();
+      } else if (Number.isInteger(data) && data >= PASS) pendingReply?.(data);
+      else useBasic();
+    };
+    next.onerror = e => { e.preventDefault(); if (worker === next) useBasic(); };
+    next.onmessageerror = () => { if (worker === next) useBasic(); };
+    next.postMessage('prepare');
+  } catch { useBasic(); }
+}
+function useBasic() {
+  // A valid move may already be queued for the end of the animation.
+  stopWorker();
+  play.loading = false;
+  play.basic = true;
+  if (pendingReply) pendingReply(null);
+  else render();
 }
 function stopOnline() {
   const previous = session;
@@ -78,31 +111,30 @@ function localTurn() {
   saveLocal();
   const {board} = play;
   play.thinking = board.turn === 2 && !board.winner;
+  if (board.winner) stopCPU();
+  else prepareCPU();
   render();
   if (!play.thinking) return;
-  const generation = play, moves = board.moves.slice(), level = options.level;
-  // One worker per game. Termination on undo prevents a late result from
-  // being applied to a different position, including after a rematch.
-  const finish = p => {
-    if (play !== generation || !play.thinking || play.board !== board || board.moves.length !== moves.length) return;
-    if (!board.play(p)) board.play(PASS);
-    if (p >= 0) stoneSound(2);
-    localTurn();
+  const start = performance.now(), level = options.level;
+  // Compute during the short placement animation, and cancel both on undo.
+  pendingReply = point => {
+    clearTimeout(timer);
+    pendingReply = null;
+    timer = setTimeout(() => {
+      if (play?.board !== board || !play.thinking) return;
+      let p = point;
+      if (p === null || !board.play(p)) {
+        p = choose(board, Math.min(2, level));
+        board.play(p);
+      }
+      if (p >= 0) stoneSound(2);
+      localTurn();
+    }, Math.max(0, 330 - (performance.now() - start)));
   };
-  const fallback = async () => {
-    if (play !== generation || play.board !== board) return;
-    stopCPU();
-    const {choose} = await import('./computer.mjs');
-    finish(choose(board, level));
-  };
-  timer = setTimeout(() => {
-    try {
-      worker ??= new Worker(new URL('./think.mjs', import.meta.url), {type:'module'});
-      worker.onmessage = e => finish(e.data);
-      worker.onerror = e => { e.preventDefault(); fallback(); };
-      worker.postMessage({size: board.size, moves, level});
-    } catch { fallback(); }
-  }, 380);
+  if (!worker) return pendingReply(null);
+  timer = setTimeout(useBasic, play.loading ? 16000 : 5000);
+  try { worker.postMessage({size: board.size, moves: board.moves, level}); }
+  catch { useBasic(); }
 }
 function startLocal(save) {
   stopCPU();
@@ -173,7 +205,9 @@ function place(p, confirmed = false) {
 }
 function undo() {
   if (session || !play || play.problem) return;
-  stopCPU();
+  // The worker keeps no search state between moves. Reuse its loaded model
+  // unless the undone position has a reply in flight.
+  if (play.thinking) stopCPU();
   const {board} = play;
   const remove = board.turn === 1 ? 2 : 1;
   play.board = Board.replay(board.size, board.moves.slice(0, -remove));

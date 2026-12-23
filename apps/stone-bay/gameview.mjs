@@ -2,7 +2,7 @@ import {$, icon, escape} from '../board-games/ui.mjs';
 import {options, t, levels, solved, counts} from './preferences.mjs';
 import {PASS, RESIGN, pointName} from './rules.mjs';
 import {Goban} from './goban.mjs';
-import {statusText} from './screens.mjs';
+import {statusText} from './screens.mjs?v=2';
 
 export const colorName = side => side === 1 ? t('흑','Black') : t('백','White');
 const stone = side => `<img src="./assets/stone${side}.png" width="28" height="28" alt="">`;
@@ -78,7 +78,7 @@ function matchHeader({board, session}) {
   return `<div class="between"><b>${label}</b><small>${board.size} × ${board.size} · ${t('백 덤 6.5', 'White +6.5')}</small></div>
     <div class="players-row">${player(board, session, 1)}${player(board, session, 2)}</div>`;
 }
-function feedback({pending, hint, wrong, problem, board, session, thinking}) {
+function feedback({pending, hint, wrong, problem, board, session, thinking, loading}) {
   if (wrong >= 0) return problem ? t('다른 자리를 찾아보세요.', 'Try another point.') :
     t('이곳에는 둘 수 없습니다.', 'You cannot play there.');
   if (problem?.done) return t('정답입니다!', 'Solved!');
@@ -91,6 +91,7 @@ function feedback({pending, hint, wrong, problem, board, session, thinking}) {
       session?.flagged ? t('시간승','wins on time') : t('불계승','wins by resignation');
     return colorName(board.winner) + ' ' + result;
   }
+  if (thinking && loading) return t('AI를 불러오는 중입니다…','Loading AI…');
   if (thinking) return t('컴퓨터가 생각 중입니다…','Computer is thinking…');
   if (problem) return t('정답 수순을 찾아보세요.', 'Find the winning sequence.');
   if (session && !session.color) return t(`${colorName(board.turn)} 차례`, `${colorName(board.turn)} to play`);
@@ -138,6 +139,7 @@ export function renderGame(goban, state) {
     <strong class="${wrong >= 0 ? 'warning' : ''}">${feedback(state)}</strong>
     ${!problem ? `<small>${lastMove(board)}</small>` : ''}</div>
     ${tools(state)}
+    ${state.basic ? `<p role="status">${t('신경망을 사용할 수 없어 기본 AI로 진행합니다.', 'Neural network unavailable. Playing with the basic AI.')}</p>` : ''}
     ${saveError ? `<p>${t('이 브라우저에는 저장할 수 없습니다.', 'Storage is unavailable.')}</p>` : ''}`;
   if (session) updateClocks(session);
   goban.update(board, {span: problem?.span, marks: problem?.task?.marks, pending, hint, wrong, enabled});
