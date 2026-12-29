@@ -49,161 +49,65 @@
   <!-- 한국어 버전 -->
   <main data-lang="ko">
     <h1>BlueTalk 개인정보처리방침</h1>
-    <p class="updated">최종 업데이트: 2026-09-09</p>
-
-    <p class="note">BlueTalk(패키지 <code>com.purehero.bluetalk</code>, 이하 "앱")는 서버 없이 두 기기를 블루투스 또는 같은 Wi-Fi(LAN)로 직접 연결하는 오프라인·프라이버시 우선 P2P 메신저입니다.</p>
-
-    <h2>1. 핵심 요약</h2>
-    <p>개발자는 <strong>어떤 서버도 운영하지 않으며</strong>, 사용자의 개인정보를 직접 수집·저장하지 않습니다. 대화·음성·사진·파일·통화는 <strong>두 기기 사이에서만</strong> 직접 오갑니다. 계정 가입이 필요 없고 분석·추적 SDK도 포함하지 않습니다. 다만 앱 안에 <strong>배너 광고(Google AdMob)</strong>가 포함되어 있으며, 광고 제공 과정에서 Google이 광고 ID 등 일부 기기 정보를 수집할 수 있습니다(아래 5항). <strong>대화 내용은 광고에 사용되지 않습니다.</strong></p>
-
-    <h2>2. 기기에만 저장하는 정보 (외부 전송 없음)</h2>
-    <ul>
-      <li>대화 내용 — 상대별 메시지 기록.</li>
-      <li>내 프로필 — 표시 이름, 프로필 사진.</li>
-      <li>주고받은 사진·동영상·파일·음성 메시지.</li>
-    </ul>
-    <p>위 데이터는 앱 전용 저장소에만 보관되며 당사 서버로 전송되지 않습니다 — 서버 자체가 없습니다. 앱을 삭제하면 이 데이터는 함께 삭제됩니다.</p>
-
-    <h2>3. 기기 간 직접 전송되는 정보</h2>
-    <p>다음 정보는 연결된 상대 기기로 직접 전송됩니다. 전송 경로는 블루투스 또는 같은 Wi-Fi(LAN)이며 당사를 거치지 않습니다.</p>
-    <ul>
-      <li>보낸 메시지·음성 메시지·사진·동영상·파일.</li>
-      <li>공유한 연락처 카드(사용자가 선택한 경우).</li>
-      <li>표시 이름과 프로필 사진(연결 시).</li>
-      <li>통화 중 음성/영상 데이터.</li>
-    </ul>
-
-    <h2>4. 온디바이스 AI (프로필 사진 변환)</h2>
-    <p>프로필 사진을 애니메이션 캐릭터풍으로 바꾸는 기능은 <strong>전적으로 기기 내부에서</strong> 처리됩니다(온디바이스 AI, ONNX Runtime). 사진은 당사 서버를 포함한 어떤 외부로도 전송되지 않습니다.</p>
-
-    <h2>5. 광고 (Google AdMob)</h2>
-    <p>앱의 연결 화면 하단에 배너 광고가 표시됩니다. 광고는 Google AdMob이 제공합니다.</p>
-    <ul>
-      <li>광고를 불러오고 측정하는 과정에서 Google은 <strong>광고 ID(AAID), 기기 정보, IP 주소(및 그로부터 추정되는 대략적 위치)</strong>를 수집·이용할 수 있습니다. 이 처리에 대해서는 Google이 독립적인 개인정보 처리자로서 책임을 집니다. 자세한 내용은 <a href="https://policies.google.com/technologies/ads">Google 광고 데이터 처리 안내</a>를 참고하세요.</li>
-      <li><strong>대화 내용·연락처·사진·파일·통화 등 앱이 다루는 데이터는 광고 목적으로 사용되거나 전송되지 않습니다.</strong> 광고 SDK는 해당 데이터에 접근하지 않습니다.</li>
-      <li>광고는 인터넷에 연결되어 있을 때만 요청합니다. 통화가 끝난 뒤 보여줄 배너를 통화 중에 미리 받아둘 수 있지만, <strong>통화 중에는 광고가 표시되지 않습니다.</strong></li>
-      <li>EEA·영국 등 규제 지역에서는 광고를 요청하기 전에 Google UMP(User Messaging Platform) 동의 화면을 통해 동의를 받으며, 동의 전에는 광고를 요청하지 않습니다.</li>
-      <li>동의는 언제든 앱 내 <strong>설정 &gt; 광고 개인정보 설정</strong>에서 다시 선택할 수 있습니다. 동의를 철회하면 개인화 광고가 중단됩니다.</li>
-      <li>광고 ID는 안드로이드 <strong>설정 &gt; 개인정보 보호 &gt; 광고</strong>에서 재설정하거나 삭제할 수 있습니다.</li>
-    </ul>
-
+    <p class="updated">최종 업데이트 2026-12-29</p>
+    <p class="note">BlueTalk(<code>com.purehero.bluetalk</code>)은 가입 없이 블루투스, 같은 Wi-Fi 네트워크 또는 Wi-Fi Direct로 두 기기를 직접 연결합니다. 개발자는 대화 서버를 운영하지 않습니다. QR 코드 인식과 번역에는 Google ML Kit를 사용합니다. 4항과 5항에서 ML Kit와 광고 서비스의 데이터 처리를 설명합니다.</p>
+    <h2>1. 주변 기기 검색과 정보 공유</h2>
+    <p>같은 Wi-Fi에서 기기를 찾는 동안 앱은 표시 이름(설정하지 않으면 기기 이름), 임시 식별자와 연결 포트를 같은 네트워크에 알립니다. 연결을 수락하기 전에도 다른 기기에서 이 정보를 볼 수 있습니다.</p>
+    <p>Wi-Fi Direct 초대 QR에는 그룹 이름과 비밀번호, 호스트의 IP 주소와 포트, 표시 이름이 들어 있습니다. 연결할 상대에게만 보여 주세요. QR 코드는 상대 기기에서 인식합니다.</p>
+    <p>요청 또는 연결 과정에서 앱이 만든 임의의 식별자를 교환할 수 있습니다. 앱은 이 식별자로 상대별 대화 기록과 번역 설정을 구분합니다. 연결 시 표시 이름과 프로필 사진이 상대 기기에 전달됩니다. 메시지, 음성 메시지, 사진, 동영상, 파일, 선택해 공유한 연락처, 통화 중 음성과 영상은 두 기기 사이에서 직접 전송됩니다. 개발자는 이 내용을 수집하거나 판매하지 않으며 광고에 사용하지 않습니다.</p>
+    <h2>2. 기기 저장과 삭제</h2>
+    <p>대화 기록과 프로필, 대화별 언어와 자동 번역 설정은 앱 저장소에 보관합니다. 받은 파일과 음성 메시지 원본은 앱 캐시에 있어 캐시를 비우면 사라질 수 있습니다. 필요한 파일은 별도로 저장하세요.</p>
+    <p>기기 설정에 따라 대화 기록과 설정이 <a href="https://developer.android.com/identity/data/autobackup?hl=ko">Android 앱 데이터 백업</a>이나 새 기기로 이전하는 데이터에 포함될 수 있습니다. 앱을 제거하면 해당 기기의 앱 전용 데이터가 삭제됩니다. 다운로드 폴더 등에 따로 저장한 파일과 녹음은 남을 수 있으므로 직접 삭제해 주세요. 내 기기에서 삭제해도 상대방의 사본은 지워지지 않습니다. 프로필 사진의 캐릭터 변환은 기기에서 처리하며 변환을 위해 사진을 업로드하지 않습니다.</p>
+    <h2>3. 통화 녹음</h2>
+    <p>사용자가 녹음을 시작하거나 자동 녹음을 켜면 통화 음성을 기기에 임시 저장합니다. 자동 녹음은 기본적으로 꺼져 있습니다. 녹음 중에는 상대 기기에 녹음 표시가 전달됩니다. 통화 후 저장 또는 삭제를 선택할 수 있습니다. 저장하지 않은 임시 녹음은 폐기하며 저장한 녹음은 <code>Download/BlueTalk/Calls</code>에 남습니다. 앱의 통화 녹음 목록이나 기기의 파일 관리 앱에서 삭제할 수 있습니다.</p>
+    <h2>4. 오프라인 텍스트·음성 번역(베타)</h2>
+    <p>채팅에서 받은 글이나 설정에서 직접 입력한 글을 번역할 수 있습니다. 대화별로 받은 글 자동 번역과 무전 자막을 따로 켤 수 있으며 두 기능 모두 기본적으로 꺼져 있습니다. 받은 글 자동 번역은 켠 이후에 수신한 텍스트 메시지에만 적용됩니다. 무전 자막을 켜면 앱이 열려 있을 때 받은 무전을 글로 바꿔 번역합니다. 통화는 번역하지 않습니다.</p>
+    <p>받은 음성 메시지 중 30초 이하인 메시지를 직접 선택해 번역할 수 있습니다. 설정에서는 마이크 권한을 허용한 뒤 최대 30초 동안 말해서 번역할 수 있습니다. 설정에서 번역을 위해 입력한 음성은 외부로 전송하거나 녹음 파일로 저장하지 않습니다.</p>
+    <p>앱에 포함된 Whisper 모델이 기기에서 음성을 글로 바꿉니다. 이후 Google ML Kit를 이용한 Google 번역이 기기에서 글을 번역합니다. 번역 기능은 음성, 입력한 글, 인식한 글과 번역문을 서버나 상대방에게 보내지 않습니다. 인식한 글과 번역문은 대화 기록에 저장하지 않습니다. 음성 메시지를 포함한 원본 메시지는 2항에 따라 대화 기록에 남습니다. 음성 인식과 번역에 오류가 있을 수 있으므로 중요한 내용은 원문과 대조해 주세요.</p>
+    <p>사용자가 언어를 선택하면 필요한 모델을 인터넷에 연결된 Wi-Fi에서 내려받을 수 있습니다. 모델을 준비하면 인터넷 없이 번역할 수 있습니다. ML Kit는 모델 및 호환성 정보 갱신을 위해 Google에 연결할 수 있습니다. <a href="https://docs.cloud.google.com/translate/attribution#disclaimer">Google 번역 면책 안내 원문</a></p>
+    <p>ML Kit는 진단과 사용 분석을 위해 기기와 앱 정보, 설치 식별자, 선택한 원문·번역 언어, 입출력 크기, 처리 시간, 모델 다운로드 등 기능 사용 내역과 오류 코드를 Google에 전송합니다. 원격 설정 진단에는 Firebase Remote Config와 Firebase Installations가 사용됩니다. Google은 이 정보를 성능 측정, 문제 해결, 서비스 유지·개선 및 오용 탐지에 사용합니다. 자세한 내용은 <a href="https://developers.google.com/ml-kit/android-data-disclosure">ML Kit 데이터 안내</a>와 <a href="https://developers.google.com/ml-kit/terms">ML Kit 약관</a>에서 확인할 수 있습니다.</p>
+    <h2>5. 광고와 선택권</h2>
+    <p>Google AdMob 광고는 앱을 열 때, 연결 화면 하단, 통화 종료 후에 표시될 수 있습니다. 종료 후 표시할 광고를 통화 중에 미리 불러올 수 있습니다. 통화 중에는 광고를 표시하지 않습니다.</p>
+    <p>Google 모바일 광고 SDK는 광고 제공, 분석, 부정 사용 방지를 위해 IP 주소와 그에 따른 대략적 위치, 앱 실행·탭·동영상 조회 등 상호작용, 오류·성능 정보, 광고 ID와 앱 세트 ID 등 기기 또는 계정 식별자를 수집·공유할 수 있습니다. BlueTalk은 대화, 연락처, 사진, 파일, 통화, 녹음이나 번역 내용을 광고 SDK에 제공하지 않습니다.</p>
+    <p>동의가 필요한 지역에서는 Google의 동의 절차를 사용합니다. Google의 동의 관리 도구가 광고 요청을 허용할 때만 광고를 요청합니다. 해당되는 경우 앱 설정의 광고 개인정보 설정에서 선택을 변경할 수 있습니다. Android 개인정보 보호 설정에서 광고 ID를 재설정하거나 삭제할 수 있습니다. <a href="https://developers.google.com/admob/android/privacy/play-data-disclosure">Google 광고 데이터 안내</a>와 <a href="https://policies.google.com/privacy">Google 개인정보처리방침</a>을 참고하세요.</p>
     <h2>6. 권한 사용 목적</h2>
-    <ul>
-      <li>블루투스 / 근처 기기: 주변 기기를 검색하고 연결하기 위해 사용합니다.</li>
-      <li>위치(정밀): 일부 안드로이드 버전·기기는 블루투스 검색에 위치 권한을 요구합니다. 블루투스 검색 목적에만 쓰이며 위치 정보를 수집·저장·전송하지 않습니다.</li>
-      <li>마이크: 음성 통화와 음성 메시지 녹음에 사용합니다.</li>
-      <li>카메라: 사진 촬영과 영상 통화에 사용합니다.</li>
-      <li>알림: 새 메시지·수신 통화를 알리기 위해 사용합니다.</li>
-      <li>포그라운드 서비스: 통화·연결을 백그라운드에서 유지하기 위해 사용합니다.</li>
-    </ul>
-
-    <h2>7. 데이터 보관 및 삭제</h2>
-    <ul>
-      <li>모든 데이터는 기기 내 앱 전용 저장소에만 보관됩니다.</li>
-      <li>앱 내에서 대화·항목을 삭제하거나 앱을 제거하면 관련 데이터가 함께 삭제됩니다.</li>
-      <li>당사는 서버를 운영하지 않으므로 별도의 삭제 요청 절차가 필요하지 않습니다.</li>
-    </ul>
-
-    <h2>8. 하지 않는 것</h2>
-    <p>계정·로그인 없음. 서버·클라우드 없음. 분석 SDK·추적 도구 없음. 데이터 판매 없음. 대화·연락처·파일을 광고에 이용하는 일 없음.</p>
-
-    <h2>9. 제3자 제공</h2>
-    <p>당사는 사용자 데이터를 수집하지 않으므로 제3자에게 판매하거나 제공하지 않습니다. 다만 광고 표시를 위해 Google AdMob이 위 5항에 적힌 범위의 정보를 직접 수집·처리합니다.</p>
-
-    <h2>10. 아동 개인정보(Families)</h2>
-    <p>본 앱은 아동을 주 대상으로 하지 않으며(Play 가족 프로그램 대상 아님), 만 14세(한국) / 만 13세(미국 COPPA) 미만 아동의 개인정보를 의도적으로 수집하지 않습니다.</p>
-
-    <h2>11. 국가별 권리</h2>
-    <ul>
-      <li>한국(PIPA): 정보주체는 자신의 개인정보 열람·정정·삭제·처리정지를 요구할 수 있습니다. 단, 앱은 개인정보를 수집·보관하지 않으므로 모든 데이터는 사용자 기기 내에 있으며 사용자가 직접 관리·삭제합니다.</li>
-      <li>EEA/영국(GDPR): 접근·정정·삭제·처리제한·이동권·이의제기 권리가 있습니다. 당사는 개인정보를 처리·보관하지 않습니다.</li>
-    </ul>
-
-    <h2>12. 변경</h2>
-    <p>본 방침이 변경되면 본 문서와 스토어 등록 정보를 통해 갱신하고 갱신일을 표기합니다.</p>
-
-    <h2>13. 문의처</h2>
-    <p>이메일: <a href="mailto:purehero@gmail.com">purehero@gmail.com</a></p>
+    <p>블루투스와 근처 기기 권한은 상대 기기의 검색과 연결에 사용합니다. 일부 기기에서 주변 기기 검색에 필요한 위치 권한으로 사용자 위치를 기록하지 않습니다. 마이크는 음성 메시지, 무전, 통화, 통화 녹음과 설정의 음성 번역에 사용합니다. 카메라는 사진 촬영, 영상 통화와 Wi-Fi Direct 연결용 QR 코드 스캔에 사용합니다. 알림은 메시지와 수신 통화를 알리며 포그라운드 서비스는 연결과 통화를 유지합니다.</p>
+    <h2>7. 아동과 개인정보 관련 권리</h2>
+    <p>아동을 대상으로 하는 앱이 아니며 한국에서 만 14세 미만, 미국에서 만 13세 미만 아동의 개인정보를 의도적으로 수집하지 않습니다. 거주 지역에 따라 개인정보의 열람·정정·삭제, 처리 제한·정지, 이동, 이의 제기 등을 요청할 수 있습니다. 기기에 있는 사본은 사용자가 관리합니다. Google이 처리하는 정보에 관한 선택권은 Google 개인정보처리방침에서 확인할 수 있습니다.</p>
+    <h2>8. 변경 및 문의</h2>
+    <p>변경 시 이 페이지의 방침과 날짜를 갱신합니다. 개인정보 관련 문의는 <a href="mailto:purehero@gmail.com">purehero@gmail.com</a>으로 보내 주세요.</p>
   </main>
 
   <!-- 영어 버전 -->
   <main data-lang="en" class="show">
     <h1>BlueTalk Privacy Policy</h1>
-    <p class="updated">Last updated: 2026-09-09</p>
-
-    <p class="note">BlueTalk (package <code>com.purehero.bluetalk</code>, "the app") is an offline-first, privacy-first peer-to-peer messenger that connects two devices directly over Bluetooth or the same Wi-Fi (LAN), with no server in between.</p>
-
-    <h2>1. Summary</h2>
-    <p>The developer <strong>operates no servers</strong> and does not collect or store your personal data. Your chats, voice, photos, files, and calls travel <strong>only between the two devices</strong>. No account or sign-up is required, and no analytics or tracking SDKs are included. The app does include a <strong>banner ad (Google AdMob)</strong>, and Google may collect some device information such as your advertising ID while serving it (see section 5). <strong>Your chats are never used for ads.</strong></p>
-
-    <h2>2. What we store on your device (never uploaded)</h2>
-    <ul>
-      <li>Chat history — per-peer message records.</li>
-      <li>Your profile — display name, profile photo.</li>
-      <li>Photos, videos, files, and voice messages you exchange.</li>
-    </ul>
-    <p>This data lives in app-private storage and never reaches our servers — we have none. Uninstalling the app removes this data.</p>
-
-    <h2>3. What is sent directly between devices</h2>
-    <p>The following is sent directly to the connected peer, over Bluetooth or the same Wi-Fi (LAN), never through us:</p>
-    <ul>
-      <li>Messages, voice messages, photos, videos, and files you send.</li>
-      <li>A contact card, if you choose to share one.</li>
-      <li>Your display name and profile photo (on connect).</li>
-      <li>Voice/video data during a call.</li>
-    </ul>
-
-    <h2>4. On-device AI (profile photo styling)</h2>
-    <p>The feature that turns your profile photo into an anime-character style is processed <strong>entirely on your device</strong> (on-device AI, ONNX Runtime). Your photo is never uploaded anywhere, including our servers.</p>
-
-    <h2>5. Ads (Google AdMob)</h2>
-    <p>A banner ad is shown at the bottom of the connect screen. Ads are served by Google AdMob.</p>
-    <ul>
-      <li>To request and measure ads, Google may collect and use your <strong>advertising ID (AAID), device information, and IP address (and an approximate location derived from it)</strong>. Google acts as an independent data controller for that processing; see <a href="https://policies.google.com/technologies/ads">how Google uses data for ads</a>.</li>
-      <li><strong>Nothing the app handles — chats, contacts, photos, files, or calls — is used for advertising or transmitted for it.</strong> The ad SDK has no access to that data.</li>
-      <li>Ads are requested only while the device has an internet connection. The banner shown after a call ends may be fetched during the call, but <strong>no ad is displayed while you are on a call.</strong></li>
-      <li>In the EEA, the UK, and other regulated regions, consent is collected through the Google UMP (User Messaging Platform) form before any ad is requested.</li>
-      <li>You can change your choice anytime in <strong>Settings &gt; Ad privacy settings</strong> in the app. Withdrawing consent stops personalised ads.</li>
-      <li>You can reset or delete your advertising ID in Android <strong>Settings &gt; Privacy &gt; Ads</strong>.</li>
-    </ul>
-
+    <p class="updated">Last updated 2026-12-29</p>
+    <p class="note">BlueTalk (<code>com.purehero.bluetalk</code>) connects two devices directly over Bluetooth, a shared Wi-Fi network or Wi-Fi Direct without an account. The developer does not operate a messaging server. BlueTalk uses Google ML Kit for QR scanning and translation. Sections 4 and 5 describe how ML Kit and advertising services handle data.</p>
+    <h2>1. Device discovery and information sharing</h2>
+    <p>During discovery on a shared Wi-Fi network, BlueTalk broadcasts your display name (or your device name if you have not set one), a temporary identifier and a connection port. Other devices on the network can see this information before you accept a connection.</p>
+    <p>A Wi-Fi Direct invitation QR code contains the group name and password, the host IP address and port, and your display name. Show it only to the person you want to connect with. Their device reads the code locally.</p>
+    <p>During a connection request or setup, the devices may exchange randomly generated app identifiers. BlueTalk uses them to match each person with their chat history and translation settings. When you connect, the other device receives your display name and profile photo. Messages, voice notes, photos, videos, files, contact cards you choose to share and audio and video from calls travel directly between devices. The developer does not collect, sell or use this content for advertising.</p>
+    <h2>2. Storage and deletion</h2>
+    <p>BlueTalk stores chat history, your profile, language choices and automatic translation settings in app storage. Received files and voice messages are cached and may disappear when the cache is cleared. Save a separate copy of any files you want to keep.</p>
+    <p>Depending on your device settings, chat history and preferences may be included in <a href="https://developer.android.com/identity/data/autobackup">Android app backups</a> or transferred to a new device. Uninstalling BlueTalk removes app-private data from that device. Files and recordings saved separately in Downloads or other locations may remain until you delete them. Deleting a local copy does not erase the other person's copy. Profile photo styling runs on your device without uploading your photo for processing.</p>
+    <h2>3. Call recording</h2>
+    <p>BlueTalk temporarily records call audio on your device when you start recording or enable automatic recording. Automatic recording is off by default. The other device receives a recording indicator. After the call you can save or discard the recording. Unsaved temporary recordings are discarded. Saved recordings remain in <code>Download/BlueTalk/Calls</code> until you delete them from the recordings list or a file manager.</p>
+    <h2>4. Offline text and voice translation (beta)</h2>
+    <p>You can translate received texts or type text in Settings. Each chat has two separate options, both off by default. Automatic text translation applies only to new messages received after you turn it on. Push-to-talk captions transcribe and translate incoming transmissions while the app is open. BlueTalk does not translate calls.</p>
+    <p>You can manually translate a received voice message up to 30 seconds long. With microphone permission, you can also speak for up to 30 seconds in Settings to translate what you say. BlueTalk does not send that microphone input to anyone or save it as an audio file.</p>
+    <p>The Whisper model included in BlueTalk transcribes audio on your device. Google Translate then translates the text on your device using Google ML Kit. The translation feature does not send audio, input text, transcripts or translations to a server or the other person. BlueTalk does not save transcripts or translations in chat history. Original messages, including voice messages, remain in your chat history as described in section 2. Speech recognition and translation can make mistakes. Check important details against the original.</p>
+    <p>After choosing languages, you can download the required models over Wi-Fi with internet access. Once the models are ready, translation works offline. ML Kit may contact Google for model and compatibility updates. <a href="https://docs.cloud.google.com/translate/attribution#disclaimer">Google Translate disclaimer</a></p>
+    <p>ML Kit sends Google diagnostic and usage data including device and app details, installation identifiers, selected source and target languages, input and output sizes, processing times, events such as model downloads and error codes. It uses Firebase Remote Config and Firebase Installations for remote configuration diagnostics. Google uses this information to measure performance, debug, maintain and improve services and detect misuse. See the <a href="https://developers.google.com/ml-kit/android-data-disclosure">ML Kit data disclosure</a> and <a href="https://developers.google.com/ml-kit/terms">ML Kit terms</a>.</p>
+    <h2>5. Advertising and your choices</h2>
+    <p>Google AdMob ads may appear when you open the app, at the bottom of the connection screen and after a call. The app may preload a post-call ad during a call. No ad is displayed during the call.</p>
+    <p>For advertising, analytics and fraud prevention, the Google Mobile Ads SDK may collect and share IP addresses and approximate location inferred from them, interactions such as app launches, taps and video views, diagnostic and performance information, and device or account identifiers such as advertising IDs and app set IDs. BlueTalk does not supply chats, contacts, photos, files, calls, recordings or translation content to the ad SDK.</p>
+    <p>We use Google's consent process where required. BlueTalk requests ads only when Google's consent management tool allows the request. Where available, you can change your choices in Ad privacy settings in the app. You can reset or delete your advertising ID in Android privacy settings. See the <a href="https://developers.google.com/admob/android/privacy/play-data-disclosure">Google Mobile Ads data disclosure</a> and <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
     <h2>6. Permissions</h2>
-    <ul>
-      <li>Bluetooth / Nearby devices: to discover and connect to nearby devices.</li>
-      <li>Location (precise): some Android versions/devices require location permission for Bluetooth scanning. It is used only for Bluetooth discovery; no location data is collected, stored, or transmitted.</li>
-      <li>Microphone: for voice calls and recording voice messages.</li>
-      <li>Camera: for taking photos and video calls.</li>
-      <li>Notifications: to alert you to new messages and incoming calls.</li>
-      <li>Foreground service: to keep a call/connection alive in the background.</li>
-    </ul>
-
-    <h2>7. Data retention and deletion</h2>
-    <ul>
-      <li>All data stays in app-private storage on your device.</li>
-      <li>Deleting chats/items in the app, or uninstalling the app, removes the related data.</li>
-      <li>We run no servers, so no separate deletion-request process is needed.</li>
-    </ul>
-
-    <h2>8. What we do NOT do</h2>
-    <p>No accounts, no login. No servers or cloud. No analytics SDKs or tracking tools. We do not sell your data, and we never use your chats, contacts, or files for advertising.</p>
-
-    <h2>9. Third parties</h2>
-    <p>We collect no user data, so we sell or share none with third parties. Google AdMob does directly collect and process the information described in section 5 in order to serve ads.</p>
-
-    <h2>10. Children (Families)</h2>
-    <p>The app is not directed to children (it is not part of the Play Families programme) and does not knowingly collect the personal information of children under 14 (Korea) / 13 (US COPPA).</p>
-
-    <h2>11. Your rights by region</h2>
-    <ul>
-      <li>Korea (PIPA): you may request access, correction, deletion, or suspension of processing of your personal data. Because the app neither collects nor stores personal data, all data remains on your device under your own control.</li>
-      <li>EEA/UK (GDPR): you have rights of access, rectification, erasure, restriction, portability, and objection. We do not process or store your personal data.</li>
-    </ul>
-
-    <h2>12. Changes</h2>
-    <p>We will update this policy and its date when our practices change.</p>
-
-    <h2>13. Contact</h2>
-    <p>Email: <a href="mailto:purehero@gmail.com">purehero@gmail.com</a></p>
+    <p>Bluetooth and nearby device permissions let you find and connect to other devices. On devices requiring location permission for discovery, BlueTalk does not use that permission to record your location. The microphone enables voice messages, push-to-talk, calls, call recording and spoken input for translation in Settings. The camera is used for photos, video calls and scanning Wi-Fi Direct invitation QR codes. Notifications alert you to messages and calls. A foreground service maintains calls and connections.</p>
+    <h2>7. Children and privacy rights</h2>
+    <p>BlueTalk is not directed to children and does not knowingly collect personal information from children under 14 in Korea or under 13 in the US. Depending on your region, you may have rights to access, correct, delete, restrict, suspend, transfer or object to processing of personal information. You control the copies on your device. Google's Privacy Policy explains your choices for data Google processes.</p>
+    <h2>8. Changes and contact</h2>
+    <p>When the policy changes, we update this page and its date. For privacy questions please contact <a href="mailto:purehero@gmail.com">purehero@gmail.com</a>.</p>
   </main>
 
   <footer>
