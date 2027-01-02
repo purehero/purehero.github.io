@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PokTok · Privacy Policy | 뽁톡 개인정보처리방침</title>
+<style>
+body{background:#f0faf6;color:#203d4b;margin:auto;padding:2rem 6%;max-width:46rem;line-height:1.7;font-family:system-ui,sans-serif;overflow-wrap:anywhere}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+strong,h2,a{color:#066a67}button{font:inherit;border:1px solid #087774;border-radius:1.5rem;background:white;padding:.45rem 1rem;color:#066a67}button[aria-pressed=true]{background:#066a67;color:white}h1{line-height:1.25}h2{margin-top:1.8em;font-size:1.2rem}
+</style>
+<header><strong>PokTok · 뽁톡</strong><nav><button lang="en" onclick="selectLanguage('en')">English</button><button lang="ko" onclick="selectLanguage('ko')">한국어</button></nav></header>
+<main>
+<article lang="en">
+<h1>Privacy policy</h1>
+<p>Purehero · com.purehero.poktok · Effective 2 January 2027</p>
+<h2>What stays on your device</h2>
+<p>PokTok does not require an account. The app saves your language, sound and vibration preferences, favourites, recent toys, toy settings, bubble wrap progress and special toy expiry times locally. Special access lasts 24 hours. The app disables Android app backup. Clearing app storage or uninstalling deletes your local saves, including remaining passes.</p>
+<h2>Ads and choices</h2>
+<p>The app uses Google AdMob for a home banner and optional rewarded ads. Basic toys work offline. Ads require internet access and the SDK can check network status. The game uses vibration for touch feedback. It does not need camera, microphone, contacts or precise location access.</p>
+<p>Google’s Mobile Ads SDK may collect and share your IP address (which can indicate approximate location), interactions such as launches, taps and video views, diagnostics including crash and performance data, and available device or account identifiers. Google and its partners use this information for advertising, measurement, analytics and fraud prevention. The app requests non-personalised ads with child-directed restrictions and removes the Android advertising ID permission. Google’s User Messaging Platform processes consent choices where applicable. When available, you can review them in Settings under ad privacy options.</p>
+<h2>Retention and requests</h2>
+<p>Purehero has no account server for game saves. Clearing the app does not erase data already processed by Google. See <a href="https://policies.google.com/technologies/partner-sites?hl=en">how Google uses information</a> and <a href="https://policies.google.com/technologies/retention?hl=en">Google’s retention and deletion policy</a>. Contact Purehero for questions, access, correction or deletion requests, including requests from parents or guardians.</p>
+</article>
+<article lang="ko" hidden>
+<h1>개인정보처리방침</h1>
+<p>Purehero · com.purehero.poktok · 시행일 2027년 1월 2일</p>
+<h2>기기에 저장하는 정보</h2>
+<p>뽁톡은 회원가입 없이 이용할 수 있습니다. 언어, 소리와 진동, 즐겨찾기, 최근 놀이, 놀이별 설정, 뽁뽁이 진행 상태와 특별 놀이 만료 시각을 기기에 저장합니다. 특별 놀이 이용 시간은 24시간입니다. Android 앱 백업은 사용하지 않습니다. 앱 저장 공간을 지우거나 앱을 삭제하면 남은 이용권을 포함한 저장 정보가 삭제됩니다.</p>
+<h2>광고와 사용자 선택</h2>
+<p>홈 배너와 선택형 보상 광고에 Google AdMob을 사용합니다. 기본 놀이는 오프라인에서도 이용할 수 있습니다. 광고를 받으려면 인터넷 연결이 필요하며 광고 SDK가 네트워크 상태를 확인할 수 있습니다. 터치 반응에 진동을 사용합니다. 카메라, 마이크, 연락처, 정확한 위치 권한은 필요하지 않습니다.</p>
+<p>Google 모바일 광고 SDK는 대략적인 위치를 추정할 수 있는 IP 주소, 실행·터치·동영상 시청 등 상호작용, 오류와 성능 등 진단 정보, 사용 가능한 기기 또는 계정 식별자를 수집하고 공유할 수 있습니다. Google과 협력사는 광고 제공과 측정, 분석, 부정행위 방지에 이 정보를 사용합니다. 앱은 아동 보호 제한을 적용한 비개인 맞춤 광고를 요청하며 Android 광고 ID 권한을 제거했습니다. 해당되는 경우 Google 사용자 메시지 플랫폼이 동의 선택을 처리합니다. 설정에 ‘광고 개인정보 설정’이 표시되는 경우 이곳에서 선택을 검토할 수 있습니다.</p>
+<h2>보관과 권리 행사</h2>
+<p>Purehero는 게임 저장용 계정 서버를 운영하지 않습니다. 앱을 지워도 Google이 이미 처리한 정보가 함께 지워지지는 않습니다. <a href="https://policies.google.com/technologies/partner-sites?hl=ko">Google의 정보 이용 방식</a>과 <a href="https://policies.google.com/technologies/retention?hl=ko">보관 및 삭제 기준</a>을 확인할 수 있습니다. 이용자 또는 보호자는 아래 연락처로 문의하거나 열람, 정정, 삭제를 요청할 수 있습니다.</p>
+</article></main>
+<footer>Purehero · <a href="mailto:purehero@gmail.com">purehero@gmail.com</a></footer>
+<script>
+function selectLanguage(language) {
+  document.documentElement.lang = language
+  document.querySelectorAll('article').forEach(el => el.hidden = el.lang !== language)
+  document.querySelectorAll('button').forEach(el => el.setAttribute('aria-pressed', String(el.lang === language)))
+}
+selectLanguage(navigator.language.startsWith('ko') ? 'ko' : 'en')
+</script></html>
